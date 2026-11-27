@@ -18,8 +18,19 @@ def create_table():
         )
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS categories (
+
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            category_name TEXT NOT NULL UNIQUE
+        )
+    """)
+
     conn.commit()
     conn.close()
+
+
+# Location CRUD 
 
 def add_location(room_code,category):
     conn = get_connection()
@@ -83,3 +94,37 @@ def update_location(location_id,room_code,category,description):
 
     finally:
         conn.close()
+
+#Category CRUD
+
+def add_category (category_name):
+    conn = get_connection()
+
+    try:
+        conn.execute("""
+            INSERT INTO CATEGORIES (category_name)
+            VALUES (?)
+        """),(category_name)
+
+        return True
+    except sqlite3.IntegrityError:
+        print("Category already exists")
+        return False
+
+    finally:
+        conn.close()
+
+def view_categories():
+    conn = get_connection()
+
+    categories = conn.execute("""
+        SELECT * FROM CATEGORIES
+        ORDER BY category_name
+    """).fetchall()
+
+    conn.close()
+    return categories
+    
+
+def edit_category (category_name):
+    conn = get_connection()
