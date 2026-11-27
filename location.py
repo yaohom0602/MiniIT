@@ -32,7 +32,7 @@ def add_new_location():
     success = add_location(room_code, category)
 
     if success:
-        flash("Location added")
+        flash("Added new location successfully")
     else:
         flash("This location already exists")
 

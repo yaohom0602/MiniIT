@@ -7,12 +7,14 @@ from admin import admin_bp, init_db
 
 from database import create_table
 from location import location_bp
+from category import category_bp
 
 app = Flask(__name__)
 app.secret_key = "MMU"
 
 # Register location routes
 app.register_blueprint(location_bp)
+app.register_blueprint(category_bp)
 
 BASE_DIR = Path(__file__).resolve().parent
 

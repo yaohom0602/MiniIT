@@ -14,11 +14,25 @@ from database import (
 
 category_bp = Blueprint("category", __name__)
 
-@category_bp.route("/manage_category")
-def manage_category():
+@category_bp.route("/manage_categories")
+def manage_categories():
     categories = view_categories()
+
     return render_template(
-    "manage_category.html",
+    "manage_categories.html",
     categories = categories
     
     )
+
+@category_bp.route("/add_category")
+def add_new_category():
+    category = request.form.get("category")
+
+    success = add_category(category)
+
+    if success:
+        flash("Added new category successfully")
+    else:
+        flash("This category already exists")
+
+    return redirect(url_for("category.manage_categories"))
