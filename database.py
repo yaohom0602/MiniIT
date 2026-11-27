@@ -126,5 +126,24 @@ def view_categories():
     return categories
     
 
-def edit_category (category_name):
+def edit_category (category_id,category_name):
     conn = get_connection()
+
+    try:
+        cursor = conn.execute("""
+            UPDATE categories
+
+            SET cateory_name = ?
+
+            WHERE id =?
+        """),(category_name, category_id)
+
+        conn.commit()
+        return cursor.rowcount > 0
+
+    except sqlite3.IntegrityError:
+        print("Category name already exists")
+        return False
+
+    finally:
+        conn.close()
