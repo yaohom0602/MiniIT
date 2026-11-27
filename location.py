@@ -14,7 +14,7 @@ from database import (
 location_bp = Blueprint("location", __name__)
 
 
-@location_bp.route("/manage_locations")
+@location_bp.route("/manage_locations_category")
 def manage_locations():
     locations = view_locations()
 

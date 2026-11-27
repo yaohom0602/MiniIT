@@ -64,7 +64,7 @@ button, input { font: inherit; color: inherit; }
   
 }
 /* ---------- Category chips (float over the map) ---------- */
-.chips { position: absolute; top: .9rem; left: 1rem; right: 1rem; display: flex; gap: .6rem; flex-wrap: wrap; }
+.chips { position: absolute; z-index: 999; top: .9rem; left: 1rem; right: 1rem; display: flex; gap: .6rem; flex-wrap: wrap; }
 .chip {
   display: inline-flex; align-items: center; gap: .5rem;
   padding: .55em 1.1em; font-weight: 500;
