@@ -104,7 +104,7 @@ def add_category (category_name):
         conn.execute("""
             INSERT INTO CATEGORIES (category_name)
             VALUES (?)
-        """),(category_name)
+        """,(category_name))
 
         return True
     except sqlite3.IntegrityError:
@@ -136,10 +136,11 @@ def edit_category (category_id,category_name):
             SET cateory_name = ?
 
             WHERE id =?
-        """),(category_name, category_id)
+        """,(category_name, category_id))
 
         conn.commit()
-        return cursor.rowcount > 0
+        updated = cursor.rowcount > 0
+        return updated
 
     except sqlite3.IntegrityError:
         print("Category name already exists")
@@ -147,3 +148,18 @@ def edit_category (category_id,category_name):
 
     finally:
         conn.close()
+
+def delete_category(category_id):
+    conn = get_connection()
+
+    cursor =conn.execute("""
+        DELETE from categories
+        WHERE ID = ?
+    """,(category_id))
+
+    conn.commit()
+    deleted = cursor.rowcount > 0
+    conn.close()
+
+    return deleted
+        
