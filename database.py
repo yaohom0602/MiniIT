@@ -3,20 +3,11 @@ import sqlite3
 def get_connection():
     conn = sqlite3.connect("mmu_navigator.db")
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 def create_table():
     conn = get_connection()
-
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS locations (
-
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            room_code TEXT NOT NULL UNIQUE,
-            category TEXT NOT NULL,
-            description TEXT DEFAULT ''
-        )
-    """)
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS categories (
@@ -26,19 +17,31 @@ def create_table():
         )
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS locations (
+
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            room_code TEXT NOT NULL UNIQUE,
+            category_id INTEGER,
+            description TEXT DEFAULT '',
+            FOREIGN KEY (category_id) REFERENCES categories(id)
+                ON DELETE SET NULL
+        )
+    """)
+
     conn.commit()
     conn.close()
 
 
 # Location CRUD 
 
-def add_location(room_code,category):
+def add_location(room_code,category_id):
     conn = get_connection()
     try:
         conn.execute("""
             INSERT INTO LOCATIONS (room_code, category,description)
             VALUES(?,?,?)
-        """,(room_code,category,''))
+        """,(room_code,category_id,''))
 
         conn.commit()
         return True   
@@ -52,12 +55,13 @@ def view_locations():
     conn = get_connection()
 
     locations = conn.execute("""
-        SELECT * FROM locations
+        SELECT locations.*, categories.category_name
+        FROM locations
+        LEFT JOIN categories ON locations.category_id = categories.id
         ORDER BY room_code
     """).fetchall()
 
     conn.close()
-
     return locations
 
 def delete_location(location_id):
@@ -72,7 +76,7 @@ def delete_location(location_id):
     conn.close()
     return deleted
 
-def update_location(location_id,room_code,category,description):
+def update_location(location_id,room_code,category_id,description):
     conn = get_connection()
     
     try:
@@ -80,11 +84,11 @@ def update_location(location_id,room_code,category,description):
             UPDATE locations
 
             SET room_code = ?,
-                category =?,
+                category_id =?,
                 description = ?
             
             WHERE id = ?
-        """,(room_code,category,description,location_id))
+        """,(room_code,category_id,description,location_id))
 
         conn.commit()
         return cursor.rowcount > 0
@@ -163,4 +167,26 @@ def delete_category(category_id):
     conn.close()
 
     return deleted
-        
+
+def view_categories_with_locations():
+    conn = get_connection()
+    categories = conn.execute(
+        "SELECT * FROM categories ORDER BY category_name"
+    ).fetchall()
+
+    result = []
+    for c in categories:
+        locations = conn.execute("""
+            SELECT * FROM locations
+            WHERE category_id = ?
+            ORDER BY room_code
+        """,(c["id"],)).fetchall()
+
+        result.append({
+            "id" : c["id"],
+            "category_name" :c["category_name"],
+            "locations" : locations,
+        })
+
+    conn.close()
+    return result

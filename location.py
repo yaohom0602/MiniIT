@@ -8,7 +8,8 @@ from database import (
     add_location,
     view_locations,
     update_location,
-    delete_location
+    delete_location,
+    view_categories
 )
 
 location_bp = Blueprint("location", __name__)
@@ -16,20 +17,20 @@ location_bp = Blueprint("location", __name__)
 
 @location_bp.route("/manage_locations")
 def manage_locations():
-    locations = view_locations()
 
     return render_template(
         "manage_locations.html",
-        locations=locations
+        locations = view_locations(),
+        categories = view_categories()
     )
 
 
 @location_bp.route("/add_locations", methods=["POST"])
 def add_new_location():
-    room_code = request.form.get("room_code")
-    category = request.form.get("category")
+    room_code = request.form.get("room_code","").strip()
+    category_id = request.form.get("category_id",type=int)
 
-    success = add_location(room_code, category)
+    success = add_location(room_code, category_id)
 
     if success:
         flash("Added new location successfully")
@@ -42,13 +43,13 @@ def add_new_location():
 @location_bp.route("/edit_location/<location_id>", methods=["POST"])
 def edit_location(location_id):
     room_code = request.form.get("room_code")
-    category = request.form.get("category")
+    category_id = request.form.get("category_id")
     description = request.form.get("location_description")
 
     success = update_location(
         location_id,
         room_code,
-        category,
+        category_id,
         description,
     )
 

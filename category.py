@@ -6,7 +6,7 @@ from flask import (
 from database import (
     create_table,
     add_category,
-    view_categories,
+    view_categories_with_locations,
     update_category,
     delete_category,
     
@@ -16,7 +16,7 @@ category_bp = Blueprint("category", __name__)
 
 @category_bp.route("/manage_categories")
 def manage_categories():
-    categories = view_categories()
+    categories = view_categories_with_locations()
 
     return render_template(
     "manage_categories.html",

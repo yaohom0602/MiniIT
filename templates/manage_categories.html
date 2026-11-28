@@ -53,16 +53,16 @@
 
                 <!-- NORMAL VIEW: [Faculty (wrench)] -->
                 <span class="view">
-                    <span class="chip-name">{{ category['name'] }}</span>
+                    <span class="chip-name">{{ category['category_name'] }}</span>
                     <label for="edit-{{ category['id'] }}" class="chip-wrench" title="Edit / Delete">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
                     </label>
                 </span>
 
-                <!-- EDIT VIEW: [(Faculty) [Save] [Delete] x] -->
+                <!-- EDIT CATEGORY VIEW -->
                 <form action="{{ url_for('category.edit_category', category_id=category['id']) }}"
                     method="POST" class="inline-form">
-                    <input type="text" name="name" value="{{ category['name'] }}" required>
+                    <input type="text" name="category" value="{{ category['category_name'] }}" required>
                     <button type="submit" class="edit-btn">Save</button>
                     <button type="submit" class="delete-btn"
                             form="delete-category-{{ category['id'] }}">Delete</button>
@@ -95,7 +95,7 @@
         <!-- LOCATIONS GROUPED BY CATEGORY -->
         {% for category in categories %}
         <section class="category-group">
-            <h2>{{ category['name'] }}</h2>
+            <h2>{{ category['category_name'] }}</h2>
 
             <div class="chip-list">
                 {% for location in category['locations'] %}
