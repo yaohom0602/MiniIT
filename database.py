@@ -39,7 +39,7 @@ def add_location(room_code,category_id):
     conn = get_connection()
     try:
         conn.execute("""
-            INSERT INTO LOCATIONS (room_code, category,description)
+            INSERT INTO LOCATIONS (room_code, category_id,description)
             VALUES(?,?,?)
         """,(room_code,category_id,''))
 
