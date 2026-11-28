@@ -13,8 +13,9 @@ def create_table():
         CREATE TABLE IF NOT EXISTS categories (
 
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            category_name TEXT NOT NULL UNIQUE
-        )
+            category_name TEXT NOT NULL UNIQUE,
+            svglink TEXT DEFAULT ''
+        )   
     """)
 
     conn.execute("""
@@ -101,14 +102,14 @@ def update_location(location_id,room_code,category_id,description):
 
 #Category CRUD
 
-def add_category (category_name):
+def add_category (category_name,svglink):
     conn = get_connection()
 
     try:
         conn.execute("""
-            INSERT INTO CATEGORIES (category_name)
-            VALUES (?)
-        """,(category_name,))
+            INSERT INTO CATEGORIES (category_name,svglink)
+            VALUES (?,?)
+        """,(category_name,svglink,))
 
         conn.commit()
         return True
@@ -131,17 +132,18 @@ def view_categories():
     return categories
     
 
-def update_category (category_id,category_name):
+def update_category (category_id,category_name,svglink):
     conn = get_connection()
 
     try:
         cursor = conn.execute("""
             UPDATE categories
 
-            SET category_name = ?
+            SET category_name = ?,
+                svglink = ?
 
             WHERE id =?
-        """,(category_name, category_id))
+        """,(category_name.strip(),svglink.strip(),category_id))
 
         conn.commit()
         updated = cursor.rowcount > 0
@@ -185,6 +187,7 @@ def view_categories_with_locations():
         result.append({
             "id" : c["id"],
             "category_name" :c["category_name"],
+            "svglink": c["svglink"],
             "locations" : locations,
         })
 

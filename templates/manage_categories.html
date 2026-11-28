@@ -63,6 +63,7 @@
                 <form action="{{ url_for('category.edit_category', category_id=category['id']) }}"
                     method="POST" class="inline-form">
                     <input type="text" name="category" value="{{ category['category_name'] }}" required>
+                    <input type="text" name="svglink" value="{{category['svglink']}}"  placeholder="SVG link for icon">
                     <button type="submit" class="edit-btn">Save</button>
                     <button type="submit" class="delete-btn"
                             form="delete-category-{{ category['id'] }}">Delete</button>
@@ -84,7 +85,8 @@
                 </span>
 
                 <form action="{{ url_for('category.add_new_category') }}" method="POST" class="inline-form">
-                    <input type="text" name="category" placeholder="Category name" required>
+                    <input type="text" name="category" placeholder = "Category name" required>
+                    <input type="text" name="svglink" placeholder = "SVG link for icon">
                     <button type="submit" class="add-btn">Save</button>
                     <label for="edit-new" class="cancel" title="Cancel">&times;</label>
                 </form>

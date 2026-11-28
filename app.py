@@ -5,7 +5,7 @@ from flask import Flask, render_template
 
 from admin import admin_bp, init_db
 
-from database import create_table
+from database import create_table,view_categories
 from location import location_bp
 from category import category_bp
 
@@ -34,7 +34,12 @@ app.register_blueprint(admin_bp)
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+
+    categories = view_categories()
+    return render_template(
+        "index.html",
+        categories=categories
+    )
 
 
 if __name__ == "__main__":

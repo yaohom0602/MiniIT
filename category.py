@@ -27,8 +27,9 @@ def manage_categories():
 @category_bp.route("/add_category" ,methods = ["POST"])
 def add_new_category():
     category = request.form.get("category")
-
-    success = add_category(category)
+    svglink = request.form.get("svglink")
+    
+    success = add_category(category,svglink)
 
     if success:
         flash("Added new category successfully")
@@ -40,10 +41,12 @@ def add_new_category():
 @category_bp.route("/edit_category/<category_id>", methods = ["POST"])
 def edit_category(category_id):
     category_name = request.form.get("category")
+    svglink = request.form.get("svglink")
 
     success = update_category (
         category_id,
-        category_name
+        category_name,
+        svglink
     )
 
     if success:
