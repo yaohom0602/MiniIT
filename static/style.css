@@ -288,6 +288,86 @@ button, input { font: inherit; color: inherit; }
   height: 100%;
   z-index: 1;
 }
+
+/* ----- Manage Category chips (inline edit) ----- */
+
+.cat-chip {
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+}
+
+/* hidden checkbox that remembers open/closed */
+.cat-chip .toggle {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.cat-chip:has(.toggle:focus-visible) { outline: 2px solid #2865a5; outline-offset: 2px; }
+
+/* normal view */
+.cat-chip .view {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 16px;
+}
+.cat-chip .chip-wrench { cursor: pointer; }
+
+.cat-chip .plus {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-left: -8px;          /* keeps the + chip a tidy circle */
+    font-size: 1.4rem;
+    line-height: 1;
+    color: #8d8d8d;
+    cursor: pointer;
+}
+.cat-chip .plus:hover { color: #000; }
+
+/* edit view: hidden until the checkbox is ticked */
+.cat-chip .inline-form {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 8px;
+}
+.cat-chip .toggle:checked ~ .view { display: none; }
+.cat-chip .toggle:checked ~ .inline-form { display: flex; }
+
+.cat-chip .inline-form input {
+    width: 180px;
+    min-width: 0;
+    padding: 8px 14px;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    font: inherit;
+}
+.cat-chip .edit-btn,
+.cat-chip .delete-btn,
+.cat-chip .add-btn { padding: 8px 14px; border-radius: 999px; }
+
+.cat-chip .cancel {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: #8d8d8d;
+    cursor: pointer;
+}
+.cat-chip .cancel:hover { color: #000; }
+
+/* locations listed under each category (unchanged from before) */
+.category-group { margin-bottom: 32px; }
+.tag { padding: 6px 14px; background: #fff; border: 1px solid #ddd; border-radius: 999px; }
+.empty { margin: 0; color: #666; }
+
 /* ---------- Mobile: panel stacks above the map ---------- */
 @media (max-width: 720px) {
   .app { flex-direction: column; }
@@ -310,4 +390,83 @@ button, input { font: inherit; color: inherit; }
 
   .chip-panel { justify-content: center; }
   .edit-form { flex-direction: column; width: 100%; }
+
+  /* ----- Manage Category chips (inline edit) ----- */
+
+.cat-chip {
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+}
+
+/* hidden checkbox that remembers open/closed */
+.cat-chip .toggle {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.cat-chip:has(.toggle:focus-visible) { outline: 2px solid #2865a5; outline-offset: 2px; }
+
+/* normal view */
+.cat-chip .view {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 16px;
+}
+.cat-chip .chip-wrench { cursor: pointer; }
+
+.cat-chip .plus {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-left: -8px;          /* keeps the + chip a tidy circle */
+    font-size: 1.4rem;
+    line-height: 1;
+    color: #8d8d8d;
+    cursor: pointer;
+}
+.cat-chip .plus:hover { color: #000; }
+
+/* edit view: hidden until the checkbox is ticked */
+.cat-chip .inline-form {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 8px;
+}
+.cat-chip .toggle:checked ~ .view { display: none; }
+.cat-chip .toggle:checked ~ .inline-form { display: flex; }
+
+.cat-chip .inline-form input {
+    width: 180px;
+    min-width: 0;
+    padding: 8px 14px;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    font: inherit;
+}
+.cat-chip .edit-btn,
+.cat-chip .delete-btn,
+.cat-chip .add-btn { padding: 8px 14px; border-radius: 999px; }
+
+.cat-chip .cancel {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: #8d8d8d;
+    cursor: pointer;
+}
+.cat-chip .cancel:hover { color: #000; }
+
+/* locations listed under each category (unchanged from before) */
+.category-group { margin-bottom: 32px; }
+.tag { padding: 6px 14px; background: #fff; border: 1px solid #ddd; border-radius: 999px; }
+.empty { margin: 0; color: #666; }
 }

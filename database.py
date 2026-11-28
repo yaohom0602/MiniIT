@@ -104,7 +104,7 @@ def add_category (category_name):
         conn.execute("""
             INSERT INTO CATEGORIES (category_name)
             VALUES (?)
-        """,(category_name))
+        """,(category_name,))
 
         return True
     except sqlite3.IntegrityError:
@@ -155,7 +155,7 @@ def delete_category(category_id):
     cursor =conn.execute("""
         DELETE from categories
         WHERE ID = ?
-    """,(category_id))
+    """,(category_id,))
 
     conn.commit()
     deleted = cursor.rowcount > 0
