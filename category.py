@@ -7,7 +7,7 @@ from database import (
     create_table,
     add_category,
     view_categories,
-    edit_category,
+    update_category,
     delete_category,
     
 )
@@ -41,7 +41,7 @@ def add_new_category():
 def edit_category(category_id):
     category_name = request.form.get("category")
 
-    success = edit_category (
+    success = update_category (
         category_id,
         category_name
     )
@@ -54,7 +54,7 @@ def edit_category(category_id):
     return redirect(url_for("category.manage_categories"))
 
 @category_bp.route("/delete_category/<category_id>",methods = ["POST"])
-def delete_category(category_id):
+def remove_category(category_id):
     success = delete_category(category_id)
 
     if success :

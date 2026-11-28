@@ -106,6 +106,7 @@ def add_category (category_name):
             VALUES (?)
         """,(category_name,))
 
+        conn.commit()
         return True
     except sqlite3.IntegrityError:
         print("Category already exists")
@@ -126,14 +127,14 @@ def view_categories():
     return categories
     
 
-def edit_category (category_id,category_name):
+def update_category (category_id,category_name):
     conn = get_connection()
 
     try:
         cursor = conn.execute("""
             UPDATE categories
 
-            SET cateory_name = ?
+            SET category_name = ?
 
             WHERE id =?
         """,(category_name, category_id))
