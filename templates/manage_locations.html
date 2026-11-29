@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -54,8 +55,6 @@
                 <form action="{{ url_for('location.add_new_location') }}"
                       method="POST">
 
-                    <!-- Selected marker information -->
-
                     <input type="hidden"
                            name="marker_id"
                            id="marker_id">
@@ -68,8 +67,6 @@
                            name="longitude"
                            id="longitude">
 
-
-                    <!-- Marker selection status -->
 
                     <p id="marker-status">
                         Please select a marker on the map.
@@ -130,7 +127,7 @@
                             id="location_description"
                             name="location_description"
                             rows="3"
-                            placeholder="Optional description">
+                            placeholder="Optional">
                         </textarea>
 
                     </div>
@@ -186,7 +183,8 @@
 
                     {% for location in locations %}
 
-                    <details class="location-chip">
+                    <details class="location-chip"
+                             data-marker-id="{{ location['marker_id'] }}">
 
                         <summary>
 
@@ -348,16 +346,16 @@
         // Create campus map
 
         const map = L.map("map", {
-          minZoom: 17,
-          maxZoom: 19,
-          maxBounds: [
-           [2.924961972905159, 101.63835728600566],
-           [2.931058710832172, 101.64544904650079]
-          ],
-          maxBoundsViscosity: 1.0
+            minZoom: 17,
+            maxZoom: 19,
+            maxBounds: [
+                [2.924961972905159, 101.63835728600566],
+                [2.931058710832172, 101.64544904650079]
+            ],
+            maxBoundsViscosity: 1.0
         }).setView(
-          [2.9278, 101.6419],
-          17
+            [2.9278, 101.6419],
+            17
         );
 
 
@@ -372,9 +370,11 @@
         }).addTo(map);
 
 
-        // Get available markers from Flask
+        // Get markers from Flask
 
         const availableMarkers = {{ available_markers | tojson }};
+
+        const savedLocations = {{ saved_locations | tojson }};
 
 
         // Get HTML elements
@@ -395,9 +395,46 @@
             document.getElementById("add-btn");
 
 
-        // Store selected marker
+        // Store all marker objects
 
-        let selectedMarker = null;
+        const savedLocationMarkers = {};
+
+        let highlightedMarker = null;
+
+
+        // Highlight a marker
+
+        function highlightMarker(marker) {
+
+            // Remove previous highlight
+
+            if (highlightedMarker) {
+
+                highlightedMarker.setZIndexOffset(0);
+
+                if (highlightedMarker._icon) {
+
+                    highlightedMarker._icon.style.filter = "";
+
+                }
+
+            }
+
+
+            // Highlight the selected marker
+
+            marker.setZIndexOffset(1000);
+
+            if (marker._icon) {
+
+                marker._icon.style.filter =
+                    "hue-rotate(270deg) saturate(2)";
+
+            }
+
+            highlightedMarker = marker;
+
+        }
 
 
         // Display available markers
@@ -413,12 +450,9 @@
             ]).addTo(map);
 
 
-            // Select marker when clicked
+            // Select and highlight marker when clicked
 
             marker.on("click", function() {
-
-                selectedMarker = marker;
-
 
                 // Store marker information
 
@@ -438,6 +472,77 @@
                 // Enable Add button
 
                 addButton.disabled = false;
+
+
+                // Highlight clicked marker
+
+                highlightMarker(marker);
+
+            });
+
+        });
+
+
+        // Display markers for saved locations
+
+        savedLocations.forEach(function(position) {
+
+            const marker = L.marker([
+
+                position.latitude,
+
+                position.longitude
+
+            ]).addTo(map);
+
+
+            // Store marker using its marker ID
+
+            savedLocationMarkers[String(position.marker_id)] = marker;
+
+        });
+
+
+        // Highlight marker when opening an existing location
+
+        document.querySelectorAll(".location-chip").forEach(function(details) {
+
+            details.addEventListener("toggle", function() {
+
+                // Only run when the location is opened
+
+                if (!this.open) {
+
+                    return;
+
+                }
+
+
+                // Get marker ID
+
+                const markerId = this.dataset.markerId;
+
+
+                // Find its marker on the map
+
+                const marker = savedLocationMarkers[markerId];
+
+
+                if (!marker) {
+
+                    return;
+
+                }
+
+
+                // Highlight the marker
+
+                highlightMarker(marker);
+
+
+                // Move map to the selected marker
+
+                map.panTo(marker.getLatLng());
 
             });
 

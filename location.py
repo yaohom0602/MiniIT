@@ -7,6 +7,7 @@ from database import (
     add_location,
     view_locations,
     view_available_markers,
+    view_saved_locations,
     update_location,
     delete_location
 )
@@ -20,11 +21,13 @@ def manage_locations():
 
     locations = view_locations()
     available_markers = view_available_markers()
+    saved_locations = view_saved_locations()
 
     return render_template(
         "manage_locations.html",
         locations=locations,
-        available_markers=available_markers
+        available_markers=available_markers,
+        saved_locations=saved_locations
     )
 
 

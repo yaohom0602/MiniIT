@@ -174,9 +174,11 @@ def view_saved_locations():
     conn = get_connection()
 
     locations = conn.execute("""
-        SELECT locations.room_code AS name,
+        SELECT locations.id,
+               locations.room_code AS name,
                locations.category,
                locations.description,
+               locations.marker_id,
                marker_positions.latitude,
                marker_positions.longitude
 
