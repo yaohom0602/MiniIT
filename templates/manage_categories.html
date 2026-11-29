@@ -95,19 +95,24 @@
         </div>
 
         <!-- LOCATIONS GROUPED BY CATEGORY -->
-        {% for category in categories %}
-        <section class="category-group">
-            <h2>{{ category['category_name'] }}</h2>
+        <div class="category-grid">
+            {% for category in categories %}
+            <section class="category-group">
+                <header class="card-head">
+                    <h2>{{ category['category_name'] }}</h2>
+                    <span class="card-count">{{ category['locations']|length }}</span>
+                </header>
 
-            <div class="chip-list">
-                {% for location in category['locations'] %}
-                    <span class="tag">{{ location['room_code'] }}</span>
-                {% else %}
-                    <p class="empty">No locations yet.</p>
-                {% endfor %}
-            </div>
-        </section>
-        {% endfor %}
+                <div class="chip-list">
+                    {% for location in category['locations'] %}
+                        <span class="tag">{{ location['room_code'] }}</span>
+                    {% else %}
+                        <p class="empty">No locations yet.</p>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+        </div>
 
     </main>
 </body>
