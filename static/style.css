@@ -150,6 +150,7 @@ button, input, select, textarea {
 
 .chips {
   position: absolute;
+  z-index: 999;
   top: .9rem;
   left: 1rem;
   right: 1rem;

@@ -37,18 +37,8 @@ def manage_locations():
 # Add a new location
 @location_bp.route("/add_locations", methods=["POST"])
 def add_new_location():
-<<<<<<< HEAD
-    room_code = request.form.get("room_code","").strip()
+    room_code = request.form.get("room_code").strip()
     category_id = request.form.get("category_id",type=int)
-
-    success = add_location(room_code, category_id)
-
-    if success:
-        flash("Added new location successfully")
-=======
-
-    room_code = request.form.get("room_code")
-    category = request.form.get("category")
     description = request.form.get("location_description", "")
     marker_id = request.form.get("marker_id", type=int)
 
@@ -58,14 +48,13 @@ def add_new_location():
 
     success = add_location(
         room_code,
-        category,
+        category_id,
         description,
         marker_id
     )
 
     if success:
         flash("Location added successfully.")
->>>>>>> main
     else:
         flash("This location or marker already exists.")
 
@@ -83,13 +72,8 @@ def edit_location(location_id):
     success = update_location(
         location_id,
         room_code,
-<<<<<<< HEAD
         category_id,
         description,
-=======
-        category,
-        description
->>>>>>> main
     )
 
     if success:
