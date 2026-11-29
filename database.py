@@ -1,47 +1,142 @@
 import sqlite3
 
+
+# Connect to the database
 def get_connection():
     conn = sqlite3.connect("mmu_navigator.db")
     conn.row_factory = sqlite3.Row
     return conn
 
+
+# Predefined marker positions
+# Format: (marker_id, latitude, longitude)
+
+PREDEFINED_MARKERS = [
+    (1, 2.929082259531549, 101.64139037783555),
+    (2, 2.9284072257119123, 101.6415808146708),
+    (3, 2.9263927319085226, 101.64137052764329),
+    (4, 2.9263311560088963, 101.64238336331564),
+    (5, 2.927849170310881, 101.6430312161868),
+    (6, 2.929258799037599, 101.64097607104763),
+    (7, 2.9276419926947983, 101.64175186819351),
+    (8, 2.9272448996150593, 101.64184818942755),
+    (9, 2.9271127047548267, 101.64177762506522),
+    (10, 2.9253805164439255, 101.64246241529088),
+    (11, 2.9298548509675992, 101.64209713689212),
+    (12, 2.9292978108637935, 101.64202699522222),
+    (13, 2.928766644756653, 101.64287848509336),
+    (14, 2.9276456059047096, 101.64230851565993),
+    (15, 2.9275920317377158, 101.64175329841248),
+    (16, 2.9285155160772116, 101.6434645477558),
+    (17, 2.9278940560727995, 101.64380518829802),
+    (18, 2.9280735294699625, 101.64495853817115),
+    (19, 2.927300876613967, 101.6450467120974),
+    (20, 2.9272352482430217, 101.64310345165377),
+    (21, 2.9255556962819576, 101.64202118034102),
+    (22, 2.929519444965187, 101.64075337441228),
+    (23, 2.930123081038802, 101.64272970133177),
+    (24, 2.9282738470139233, 101.64084456951356),
+    (25, 2.9274488050231287, 101.64111279041065),
+    (26, 2.9266097960764856, 101.64296408909587)
+]
+
+
+# Create database tables
 def create_table():
     conn = get_connection()
 
+    # Table for predefined map markers
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS marker_positions (
+            id INTEGER PRIMARY KEY,
+            latitude REAL NOT NULL,
+            longitude REAL NOT NULL
+        )
+    """)
+
+    # Table for locations added by the admin
     conn.execute("""
         CREATE TABLE IF NOT EXISTS locations (
-
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             room_code TEXT NOT NULL UNIQUE,
             category TEXT NOT NULL,
-            description TEXT DEFAULT ''
+            description TEXT DEFAULT '',
+            marker_id INTEGER UNIQUE
         )
     """)
+
+    # Check whether marker_id already exists
+    columns = conn.execute("""
+        PRAGMA table_info(locations)
+    """).fetchall()
+
+    column_names = [column["name"] for column in columns]
+
+    # Add marker_id to an existing locations table
+    if "marker_id" not in column_names:
+        conn.execute("""
+            ALTER TABLE locations
+            ADD COLUMN marker_id INTEGER
+        """)
+
+    # Prevent two locations from using the same marker
+    conn.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS
+        unique_location_marker
+        ON locations(marker_id)
+        WHERE marker_id IS NOT NULL
+    """)
+
+    # Insert the 26 predefined markers
+    conn.executemany("""
+        INSERT OR IGNORE INTO marker_positions
+        (id, latitude, longitude)
+        VALUES (?, ?, ?)
+    """, PREDEFINED_MARKERS)
 
     conn.commit()
     conn.close()
 
-def add_location(room_code,category):
+
+# Add a new location
+def add_location(room_code, category, description, marker_id):
     conn = get_connection()
+
     try:
+        # Check whether the selected marker exists
+        marker = conn.execute("""
+            SELECT id
+            FROM marker_positions
+            WHERE id = ?
+        """, (marker_id,)).fetchone()
+
+        if marker is None:
+            return False
+
+        # Save the location
         conn.execute("""
-            INSERT INTO LOCATIONS (room_code, category,description)
-            VALUES(?,?,?)
-        """,(room_code,category,''))
+            INSERT INTO locations
+            (room_code, category, description, marker_id)
+            VALUES (?, ?, ?, ?)
+        """, (room_code, category, description, marker_id))
 
         conn.commit()
-        return True   
+        return True
+
     except sqlite3.IntegrityError:
-        print("Classroom already exists")   
+        return False
 
     finally:
-        conn.close()   
+        conn.close()
 
+
+# View all saved locations
 def view_locations():
     conn = get_connection()
 
     locations = conn.execute("""
-        SELECT * FROM locations
+        SELECT *
+        FROM locations
         ORDER BY room_code
     """).fetchall()
 
@@ -49,33 +144,90 @@ def view_locations():
 
     return locations
 
+
+# View available markers
+def view_available_markers():
+    conn = get_connection()
+
+    markers = conn.execute("""
+        SELECT marker_positions.id,
+               marker_positions.latitude,
+               marker_positions.longitude
+
+        FROM marker_positions
+
+        LEFT JOIN locations
+        ON marker_positions.id = locations.marker_id
+
+        WHERE locations.id IS NULL
+
+        ORDER BY marker_positions.id
+    """).fetchall()
+
+    conn.close()
+
+    return [dict(marker) for marker in markers]
+
+
+# View saved locations with their coordinates
+def view_saved_locations():
+    conn = get_connection()
+
+    locations = conn.execute("""
+        SELECT locations.room_code AS name,
+               locations.category,
+               locations.description,
+               marker_positions.latitude,
+               marker_positions.longitude
+
+        FROM locations
+
+        INNER JOIN marker_positions
+        ON locations.marker_id = marker_positions.id
+
+        ORDER BY locations.room_code
+    """).fetchall()
+
+    conn.close()
+
+    return [dict(location) for location in locations]
+
+
+# Delete a location
 def delete_location(location_id):
     conn = get_connection()
+
     cursor = conn.execute("""
         DELETE FROM locations
         WHERE id = ?
-    """,(location_id,))
+    """, (location_id,))
 
     conn.commit()
+
     deleted = cursor.rowcount > 0
+
     conn.close()
+
     return deleted
 
-def update_location(location_id,room_code,category,description):
+
+# Update a location
+def update_location(location_id, room_code, category, description):
     conn = get_connection()
-    
+
     try:
         cursor = conn.execute("""
             UPDATE locations
 
             SET room_code = ?,
-                category =?,
+                category = ?,
                 description = ?
-            
+
             WHERE id = ?
-        """,(room_code,category,description,location_id))
+        """, (room_code, category, description, location_id))
 
         conn.commit()
+
         return cursor.rowcount > 0
 
     except sqlite3.IntegrityError:

@@ -1,330 +1,375 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MMU Navigator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>MMU Navigator</title>
+
+    <!-- Google Fonts -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=IBM+Plex+Sans:wght@400;500&display=swap"
+          rel="stylesheet">
+
+
+    <!-- CSS -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+
+    <!-- Leaflet CSS -->
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+
 </head>
+
+
 <body>
 
-  <!-- TOP BAR -->
-  <header class="topbar">
-    <a href="#" class="brand">
-      <!-- Replace this SVG with <img src="logo.png" alt=""> -->
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z" fill="currentColor"/></svg>
-      <span>MMU Navigator</span>
-    </a>
-    
-<div class="admin-actions">
 
-    {% if session.get('admin_id') %}
+    <!-- TOP BAR -->
 
-        <span class="admin-email">
-            {{ session.get('admin_email') }}
-        </span>
+    <header class="topbar">
 
-        <form action="{{ url_for('admin.logout') }}" method="POST"
-              class="admin-logout-form">
+        <a href="/" class="brand">
 
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="{{ csrf_token() }}"
-            >
+            <svg width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 aria-hidden="true">
 
-            <button type="submit" class="admin-link admin-logout-button">
-                Logout
-            </button>
+                <circle cx="12" cy="12" r="10"/>
 
-        </form>
+                <path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"
+                      fill="currentColor"/>
 
-    {% else %}
+            </svg>
 
-        <a href="{{ url_for('admin.admin_login') }}" class="admin-link">
-            Admin Login
+            <span>MMU Navigator</span>
+
         </a>
 
-    {% endif %}
 
-</div>
+        <div class="admin-actions">
 
-  </header>
+            {% if session.get('admin_id') %}
 
-  <div class="app">
-    <!-- LEFT PANEL -->
-    <aside class="panel">
-      <div class="search">
-        <div class="search-row">
-          <input type="search" placeholder="Search here [CQCR3001]">
+                <span class="admin-email">
+                    {{ session.get('admin_email') }}
+                </span>
+
+
+                <form action="{{ url_for('admin.logout') }}"
+                      method="POST"
+                      class="admin-logout-form">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit"
+                            class="admin-link admin-logout-button">
+
+                        Logout
+
+                    </button>
+
+                </form>
+
+
+            {% else %}
+
+                <a href="{{ url_for('admin.admin_login') }}"
+                   class="admin-link">
+
+                    Admin Login
+
+                </a>
+
+            {% endif %}
+
         </div>
 
-      </div>
+    </header>
 
-      <!-- Search results go here -->
-      <div class="results">
-        <div class="location-manager">
-          <a href="{{url_for('location.manage_locations')}}">Manage Location</a>
-        </div>
-      </div>
-    </aside>
 
-    <!-- MAP -->
-    <main class="map">
-      <!-- Category chips float over the top of the map -->
-      <div class="chips">
-        <span class="chip">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-utensils preview-icon"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
-          Food
-        </span>
-        <span class="chip">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-landmark preview-icon"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg>
-          Faculty
-        </span>
-        <details class="category-manager">
-          <summary class="chip">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench preview-icon"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>
-          </summary>
-          <div class="category-board">
-            <h1>Manage Categories</h1>
-            <div class="category-item">
-              Food
+
+    <!-- MAIN APPLICATION -->
+
+    <div class="app">
+
+
+        <!-- LEFT PANEL -->
+
+        <aside class="panel">
+
+
+            <!-- SEARCH -->
+
+            <div class="search">
+
+                <div class="search-row">
+
+                    <input type="search"
+                           placeholder="Search here [CQCR3001]">
+
+                </div>
+
             </div>
-          </div>
-
-        </details>
-      </div>
-
-      <!-- Map goes here -->
-      <div id="map"></div>
-    </main>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    const map = L.map("map", {
-     minZoom: 17,
-     maxZoom: 19,
-     maxBounds: [
-        [2.924961972905159, 101.63835728600566], // Southwest boundary
-        [2.931058710832172, 101.64544904650079]  // Northeast boundary
-     ],
-     maxBoundsViscosity: 1.0
-    }).setView([2.9278, 101.6419], 17);
-
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      referrerPolicy: "strict-origin-when-cross-origin",
-      attribution: "&copy; OpenStreetMap contributors"
-    }).addTo(map);
-
-    // Campus locations
-    const locations = [
-     {
-        name: "Faculty of Management (FOM)",
-        category: "Faculties",
-        description: "",
-        latitude: 2.929082259531549,
-        longitude: 101.64139037783555
-     },
-     {
-        name: "Faculty of Computing and Informatics (FCI)",
-        category: "Faculties",
-        description: "",
-        latitude: 2.9284072257119123,
-        longitude: 101.6415808146708
-     },
-     {
-        name: "Faculty of Artificial Intelligence and Engineering (FAIE)",
-        category: "Faculties",
-        description: "",
-        latitude: 2.9263927319085226,
-        longitude: 101.64137052764329
-     },
-     {
-        name: "Faculty of Creative Multimedia (FCM)",
-        category: "Faculties",
-        description: "",
-        latitude: 2.9263311560088963,
-        longitude: 101.64238336331564
-     },
-     {
-        name: "Starbees",
-        category: "Food",
-        description: "",
-        latitude: 2.927849170310881,
-        longitude: 101.6430312161868
-     },
-     {
-        name: "Kafe FOM",
-        category: "Food",
-        description: "",
-        latitude: 2.929258799037599,
-        longitude: 101.64097607104763
-     },
-     {
-        name: "He and She Coffee",
-        category: "Food",
-        description: "",
-        latitude: 2.9276419926947983,
-        longitude: 101.64175186819351
-     },
-     {
-        name: "Express Delight Bakery",
-        category: "Food",
-        description: "",
-        latitude: 2.9272448996150593,
-        longitude: 101.64184818942755
-     },
-     {
-        name: "Restoren Haji Tapah Bistro",
-        category: "Food",
-        description: "",
-        latitude: 2.9271127047548267,
-        longitude: 101.64177762506522
-     },
-     {
-        name: "Dean Cafe",
-        category: "Food",
-        description: "",
-        latitude: 2.9253805164439255,
-        longitude: 101.64246241529088
-     },
-     {
-        name: "MMU Chancellery Building",
-        category: "Buildings",
-        description: "",
-        latitude: 2.9298548509675992,
-        longitude: 101.64209713689212
-     },
-     {
-        name: "Dewan Tun Chancellor (DTC)",
-        category: "Buildings",
-        description: "",
-        latitude: 2.9292978108637935,
-        longitude: 101.64202699522222
-     },
-     {
-        name: "Admin Building",
-        category: "Services",
-        description: "IPS and ERU",
-        latitude: 2.928766644756653,
-        longitude: 101.64287848509336
-     },
-     {
-        name: "Central Learning Complex (CLC)",
-        category: "Buildings",
-        description: "",
-        latitude: 2.9276456059047096,
-        longitude: 101.64230851565993
-     },
-     {
-        name: "Library",
-        category: "Facilities",
-        description: "",
-        latitude: 2.9275920317377158,
-        longitude: 101.64175329841248
-     },
-     {
-        name: "MMU Swimming Pool",
-        category: "Facilities",
-        description: "",
-        latitude: 2.9285155160772116,
-        longitude: 101.6434645477558
-     },
-     {
-        name: "MMU Stadium",
-        category: "Facilities",
-        description: "",
-        latitude: 2.9278940560727995,
-        longitude: 101.64380518829802
-     },
-     {
-        name: "MMU Hockey Field",
-        category: "Facilities",
-        description: "",
-        latitude: 2.9280735294699625,
-        longitude: 101.64495853817115
-     },
-     {
-        name: "MMU Tennis Court",
-        category: "Facilities",
-        description: "",
-        latitude: 2.927300876613967,
-        longitude: 101.6450467120974
-     },
-     {
-        name: "MMU Indoor Sports Center",
-        category: "Facilities",
-        description: "",
-        latitude: 2.9272352482430217,
-        longitude: 101.64310345165377
-     },
-     {
-        name: "Student Affairs Division",
-        category: "Services",
-        description: "",
-        latitude: 2.9255556962819576,
-        longitude: 101.64202118034102
-     },
-     {
-        name: "FOM Parking",
-        category: "Parking",
-        description: "",
-        latitude: 2.929519444965187,
-        longitude: 101.64075337441228
-     },
-     {
-        name: "DTC Parking",
-        category: "Parking",
-        description: ".",
-        latitude: 2.930123081038802,
-        longitude: 101.64272970133177
-     },
-     {
-        name: "FCI Parking",
-        category: "Parking",
-        description: ".",
-        latitude: 2.9282738470139233,
-        longitude: 101.64084456951356
-     },
-     {
-        name: "Library Parking",
-        category: "Parking",
-        description: ".",
-        latitude: 2.9274488050231287,
-        longitude: 101.64111279041065
-     },
-     {
-        name: "FCM Parking",
-        category: "Parking",
-        description: "",
-        latitude: 2.9266097960764856,
-        longitude: 101.64296408909587
-     },
-    ];
 
 
-// Display markers on the map
-locations.forEach(function(location) {
 
-    const marker = L.marker([
-        location.latitude,
-        location.longitude
-    ]).addTo(map);
+            <!-- SEARCH RESULTS -->
 
-    marker.bindPopup(`
-        <h3>${location.name}</h3>
-        <p><b>Category:</b> ${location.category}</p>
-        <p>${location.description}</p>
-    `);
+            <div class="results">
 
-});
-  </script>
+                <div class="location-manager">
+                    <a href="{{ url_for('location.manage_locations') }}">
+
+                        Manage Location
+                    </a>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+
+        <!-- MAP -->
+
+        <main class="map">
+
+
+            <!-- CATEGORY CHIPS -->
+
+            <div class="chips">
+
+
+                <span class="chip">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="24"
+                         height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+
+                        <path d="M7 2v20"/>
+
+                        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+
+                    </svg>
+
+                    Food
+
+                </span>
+
+
+
+                <span class="chip">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="24"
+                         height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="M10 18v-7"/>
+
+                        <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/>
+
+                        <path d="M14 18v-7"/>
+
+                        <path d="M18 18v-7"/>
+
+                        <path d="M3 22h18"/>
+
+                        <path d="M6 18v-7"/>
+
+                    </svg>
+
+                    Faculty
+
+                </span>
+
+
+
+                <!-- CATEGORY MANAGER -->
+
+                <details class="category-manager">
+
+                    <summary class="chip">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="24"
+                             height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>
+
+                        </svg>
+
+                    </summary>
+
+
+                    <div class="category-board">
+
+                        <h1>Manage Categories</h1>
+
+                        <div class="category-item">
+                            Food
+                        </div>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+
+
+            <!-- MAP CONTAINER -->
+
+            <div id="map"></div>
+
+
+        </main>
+
+    </div>
+
+
+
+    <!-- LEAFLET JAVASCRIPT -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+
+
+
+    <script>
+
+
+        // CREATE CAMPUS MAP
+
+        const map = L.map("map", {
+
+            minZoom: 17,
+
+            maxZoom: 19,
+
+            maxBounds: [
+
+                [2.924961972905159, 101.63835728600566],
+
+                [2.931058710832172, 101.64544904650079]
+
+            ],
+
+            maxBoundsViscosity: 1.0
+
+        }).setView([2.9278, 101.6419], 17);
+
+
+
+        // OPENSTREETMAP LAYER
+
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+
+            maxZoom: 19,
+
+            attribution: "&copy; OpenStreetMap contributors"
+
+        }).addTo(map);
+
+
+
+        // GET SAVED LOCATIONS FROM DATABASE
+
+        const locations = {{ saved_locations | tojson }};
+
+
+
+        // DISPLAY SAVED LOCATIONS ON THE MAP
+
+        locations.forEach(function(location) {
+
+
+            // Create marker using saved coordinates
+
+            const marker = L.marker([
+
+                location.latitude,
+
+                location.longitude
+
+            ]).addTo(map);
+
+
+
+            // Display location information when marker is clicked
+
+            marker.bindPopup(`
+
+                <h3>${location.name}</h3>
+
+                <p>
+                    <b>Category:</b> ${location.category}
+                </p>
+
+                <p>
+                    ${location.description || ""}
+                </p>
+
+            `);
+
+        });
+
+
+
+        // FIX MAP DISPLAY SIZE
+
+        setTimeout(function() {
+
+            map.invalidateSize();
+
+        }, 200);
+
+
+    </script>
+
 
 </body>
+
 </html>

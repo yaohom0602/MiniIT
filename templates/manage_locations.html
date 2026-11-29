@@ -13,6 +13,10 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+
 </head>
 
 <body>
@@ -34,107 +38,422 @@
 
     <main class="manage-container">
 
-        <h1>Manage Locations</h1>
+        <!-- LEFT SIDE -->
 
-        <!-- ADD LOCATION -->
-        <section class="manage-form">
-            <h2>Add Location</h2>
+        <aside class="manage-sidebar">
 
-            <form action="{{ url_for('location.add_new_location') }}" method="POST">
+            <h1>Manage Locations</h1>
 
-                <div class="field">
-                    <label for="room_code">Location Name</label>
-                    <input type="text" id="room_code" name="room_code"
-                        placeholder="e.g. CQAR2001" required>
-                </div>
 
-                <div class="field">
-                    <label for="category">Category</label>
-                    <select id="category" name="category" required>
-                        <option value="">Select Category</option>
-                        <option value="FCI">FCI</option>
-                        <option value="FOE">FOE</option>
-                        <option value="FAC">FAC</option>
-                        <option value="FCM">FCM</option>
-                        <option value="FOM">FOM</option>
-                    </select>
-                </div>
+            <!-- ADD LOCATION -->
 
-                <button type="submit" class="add-btn">+ ADD</button>
-            </form>
-        </section>
+            <section class="manage-form">
 
-        <!-- LIST OF LOCATIONS -->
-        <section class="location-list">
-            <section class="location-title">
-                <h2>Locations</h2>
-                <p class="total">Total: {{ locations|length }}</p>
+                <h2>Add Location</h2>
+
+                <form action="{{ url_for('location.add_new_location') }}"
+                      method="POST">
+
+                    <!-- Selected marker information -->
+
+                    <input type="hidden"
+                           name="marker_id"
+                           id="marker_id">
+
+                    <input type="hidden"
+                           name="latitude"
+                           id="latitude">
+
+                    <input type="hidden"
+                           name="longitude"
+                           id="longitude">
+
+
+                    <!-- Marker selection status -->
+
+                    <p id="marker-status">
+                        Please select a marker on the map.
+                    </p>
+
+
+                    <!-- Location name -->
+
+                    <div class="field">
+
+                        <label for="room_code">
+                            Location Name
+                        </label>
+
+                        <input type="text"
+                               id="room_code"
+                               name="room_code"
+                               placeholder="e.g. CQAR2001"
+                               required>
+
+                    </div>
+
+
+                    <!-- Category -->
+
+                    <div class="field">
+
+                        <label for="category">
+                            Category
+                        </label>
+
+                        <select id="category"
+                                name="category"
+                                required>
+
+                            <option value="">Select Category</option>
+
+                            <option value="FCI">FCI</option>
+                            <option value="FOE">FOE</option>
+                            <option value="FAC">FAC</option>
+                            <option value="FCM">FCM</option>
+                            <option value="FOM">FOM</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Description -->
+
+                    <div class="field">
+
+                        <label for="location_description">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="location_description"
+                            name="location_description"
+                            rows="3"
+                            placeholder="Optional description">
+                        </textarea>
+
+                    </div>
+
+
+                    <!-- Add button -->
+
+                    <button type="submit"
+                            class="add-btn"
+                            id="add-btn"
+                            disabled>
+
+                        + ADD
+
+                    </button>
+
+                </form>
+
             </section>
-            {% with messages = get_flashed_messages() %}
-                {% for message in messages %}
-                    <div class="flash-message">{{ message }}</div>
-                {% endfor %}
-            {% endwith %}
-            <div class="chip-list">
-                {% for location in locations %}
 
-                <details class="location-chip">
-                    <summary>
-                        <span class="chip-name">{{ location['room_code'] }}</span>
-                        <span class="chip-badge">{{ location['category'] }}</span>
-                        <span class="chip-wrench" title="Edit / Delete">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings preview-icon"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
-                        </span>
-                    </summary>
 
-                <div class="chip-panel">
-                    <form action="{{ url_for('location.edit_location', location_id=location['id']) }}"
-                        method="POST" class="edit-form">
+            <!-- LIST OF LOCATIONS -->
 
-                        <div class="edit-row">
-                            <input type="text" name="room_code"
-                                value="{{ location['room_code'] }}" required>
+            <section class="location-list">
 
-                            <select name="category" required>
-                                {% for fac in ['FCI', 'FOE', 'FAC', 'FCM', 'FOM'] %}
-                                    <option value="{{ fac }}"
-                                        {% if location['category'] == fac %}selected{% endif %}>
-                                        {{ fac }}
-                                    </option>
-                                {% endfor %}
-                            </select>
+                <section class="location-title">
+
+                    <h2>Locations</h2>
+
+                    <p class="total">
+                        Total: {{ locations|length }}
+                    </p>
+
+                </section>
+
+
+                <!-- Flash messages -->
+
+                {% with messages = get_flashed_messages() %}
+
+                    {% for message in messages %}
+
+                        <div class="flash-message">
+                            {{ message }}
                         </div>
 
-                        <div class="edit-row description-row">
-                            <label for="desc-{{ location['id'] }}">Description</label>
-                            <textarea 
-                                id="desc-{{ location['id'] }}"
-                                name="location_description"
-                                rows="4"
-                                placeholder="Optional">{{ location['description'] or '' }} </textarea>
+                    {% endfor %}
+
+                {% endwith %}
+
+
+                <div class="chip-list">
+
+                    {% for location in locations %}
+
+                    <details class="location-chip">
+
+                        <summary>
+
+                            <span class="chip-name">
+                                {{ location['room_code'] }}
+                            </span>
+
+                            <span class="chip-badge">
+                                {{ location['category'] }}
+                            </span>
+
+                            <span class="chip-wrench"
+                                  title="Edit / Delete">
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="24"
+                                     height="24"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+
+                                    <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>
+
+                                    <circle cx="12"
+                                            cy="12"
+                                            r="3"/>
+
+                                </svg>
+
+                            </span>
+
+                        </summary>
+
+
+                        <div class="chip-panel">
+
+                            <!-- Edit form -->
+
+                            <form action="{{ url_for('location.edit_location', location_id=location['id']) }}"
+                                  method="POST"
+                                  class="edit-form">
+
+
+                                <div class="edit-row">
+
+                                    <input type="text"
+                                           name="room_code"
+                                           value="{{ location['room_code'] }}"
+                                           required>
+
+
+                                    <select name="category" required>
+
+                                        {% for fac in ['FCI', 'FOE', 'FAC', 'FCM', 'FOM'] %}
+
+                                            <option value="{{ fac }}"
+                                                {% if location['category'] == fac %}selected{% endif %}>
+
+                                                {{ fac }}
+
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                </div>
+
+
+                                <!-- Description -->
+
+                                <div class="edit-row description-row">
+
+                                    <label for="desc-{{ location['id'] }}">
+                                        Description
+                                    </label>
+
+                                    <textarea
+                                        id="desc-{{ location['id'] }}"
+                                        name="location_description"
+                                        rows="4"
+                                        placeholder="Optional">{{ location['description'] or '' }}</textarea>
+
+                                </div>
+
+
+                                <!-- Edit and Delete buttons -->
+
+                                <div class="edit-actions">
+
+                                    <button type="submit"
+                                            class="edit-btn">
+
+                                        Save
+
+                                    </button>
+
+
+                                    <button type="submit"
+                                            class="delete-btn"
+                                            form="delete-{{ location['id'] }}">
+
+                                        Delete
+
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+
+                            <!-- Delete form -->
+
+                            <form id="delete-{{ location['id'] }}"
+                                  action="{{ url_for('location.remove_location', location_id=location['id']) }}"
+                                  method="POST">
+
+                            </form>
+
                         </div>
 
-                        <div class="edit-actions">
-                            <button type="submit" class="edit-btn">Save</button>
-                            <button type="submit" class="delete-btn"
-                                    form="delete-{{ location['id'] }}">Delete</button>
-                        </div>
-                    </form>
+                    </details>
 
-                    <!-- Empty form that the Delete button above submits -->
-                    <form id="delete-{{ location['id'] }}"
-                        action="{{ url_for('location.remove_location', location_id=location['id']) }}"
-                        method="POST"></form>
+
+                    {% else %}
+
+                        <p>No locations registered yet.</p>
+
+                    {% endfor %}
+
                 </div>
-                </details>
 
-                {% else %}
-                    <p>No locations registered yet.</p>
-                {% endfor %}
-            </div>
+            </section>
+
+        </aside>
+
+
+        <!-- RIGHT SIDE MAP -->
+
+        <section class="map-container">
+
+            <div id="map"></div>
+
         </section>
 
     </main>
+
+
+    <!-- LEAFLET JAVASCRIPT -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+
+
+    <script>
+
+        // Create campus map
+
+        const map = L.map("map", {
+          minZoom: 17,
+          maxZoom: 19,
+          maxBounds: [
+           [2.924961972905159, 101.63835728600566],
+           [2.931058710832172, 101.64544904650079]
+          ],
+          maxBoundsViscosity: 1.0
+        }).setView(
+          [2.9278, 101.6419],
+          17
+        );
+
+
+        // OpenStreetMap layer
+
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+
+            maxZoom: 19,
+
+            attribution: "&copy; OpenStreetMap contributors"
+
+        }).addTo(map);
+
+
+        // Get available markers from Flask
+
+        const availableMarkers = {{ available_markers | tojson }};
+
+
+        // Get HTML elements
+
+        const markerIdInput =
+            document.getElementById("marker_id");
+
+        const latitudeInput =
+            document.getElementById("latitude");
+
+        const longitudeInput =
+            document.getElementById("longitude");
+
+        const markerStatus =
+            document.getElementById("marker-status");
+
+        const addButton =
+            document.getElementById("add-btn");
+
+
+        // Store selected marker
+
+        let selectedMarker = null;
+
+
+        // Display available markers
+
+        availableMarkers.forEach(function(position) {
+
+            const marker = L.marker([
+
+                position.latitude,
+
+                position.longitude
+
+            ]).addTo(map);
+
+
+            // Select marker when clicked
+
+            marker.on("click", function() {
+
+                selectedMarker = marker;
+
+
+                // Store marker information
+
+                markerIdInput.value = position.id;
+
+                latitudeInput.value = position.latitude;
+
+                longitudeInput.value = position.longitude;
+
+
+                // Update selection status
+
+                markerStatus.textContent =
+                    "Selected marker: " + position.id;
+
+
+                // Enable Add button
+
+                addButton.disabled = false;
+
+            });
+
+        });
+
+
+        // Fix map display size
+
+        setTimeout(function() {
+
+            map.invalidateSize();
+
+        }, 200);
+
+    </script>
+
 
 </body>
 
