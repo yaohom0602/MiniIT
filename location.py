@@ -9,7 +9,8 @@ from database import (
     view_available_markers,
     view_saved_locations,
     update_location,
-    delete_location
+    delete_location,
+    view_categories
 )
 
 location_bp = Blueprint("location", __name__)
@@ -19,6 +20,7 @@ location_bp = Blueprint("location", __name__)
 @location_bp.route("/manage_locations")
 def manage_locations():
 
+    categories = view_categories()
     locations = view_locations()
     available_markers = view_available_markers()
     saved_locations = view_saved_locations()
@@ -26,6 +28,7 @@ def manage_locations():
     return render_template(
         "manage_locations.html",
         locations=locations,
+        categories = categories,
         available_markers=available_markers,
         saved_locations=saved_locations
     )
@@ -34,9 +37,8 @@ def manage_locations():
 # Add a new location
 @location_bp.route("/add_locations", methods=["POST"])
 def add_new_location():
-
-    room_code = request.form.get("room_code")
-    category = request.form.get("category")
+    room_code = request.form.get("room_code").strip()
+    category_id = request.form.get("category_id",type=int)
     description = request.form.get("location_description", "")
     marker_id = request.form.get("marker_id", type=int)
 
@@ -46,7 +48,7 @@ def add_new_location():
 
     success = add_location(
         room_code,
-        category,
+        category_id,
         description,
         marker_id
     )
@@ -64,14 +66,14 @@ def add_new_location():
 def edit_location(location_id):
 
     room_code = request.form.get("room_code")
-    category = request.form.get("category")
+    category_id = request.form.get("category_id")
     description = request.form.get("location_description")
 
     success = update_location(
         location_id,
         room_code,
-        category,
-        description
+        category_id,
+        description,
     )
 
     if success:

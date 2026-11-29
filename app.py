@@ -5,14 +5,17 @@ from flask import Flask, render_template
 
 from admin import admin_bp, init_db
 
-from database import create_table, view_saved_locations
+
+from database import create_table, view_categories,view_saved_locations
 from location import location_bp
+from category import category_bp
 
 app = Flask(__name__)
 app.secret_key = "MMU"
 
 # Register location routes
 app.register_blueprint(location_bp)
+app.register_blueprint(category_bp)
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -32,11 +35,13 @@ app.register_blueprint(admin_bp)
 
 @app.route("/")
 def home():
-
+    
+    categories = view_categories()
     saved_locations = view_saved_locations()
-
+    
     return render_template(
         "index.html",
+        categories=categories,
         saved_locations=saved_locations
     )
 

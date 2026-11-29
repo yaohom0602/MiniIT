@@ -1,350 +1,150 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Manage Locations - MMU Navigator</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <!-- Leaflet CSS -->
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 </head>
-
 <body>
 
     <!-- HEADER -->
-
     <header class="topbar">
-
-        <a href="/" class="brand">
-            MMU Navigator
-        </a>
-
-        <a href="/" class="admin-link">
-            Back to Map
-        </a>
-
+        <a href="/" class="brand">MMU Navigator</a>
+        <a href="/" class="admin-link">Back to Map</a>
     </header>
-
 
     <main class="manage-container">
 
         <!-- LEFT SIDE -->
-
         <aside class="manage-sidebar">
-
             <h1>Manage Locations</h1>
 
-
             <!-- ADD LOCATION -->
-
             <section class="manage-form">
-
                 <h2>Add Location</h2>
 
-                <form action="{{ url_for('location.add_new_location') }}"
-                      method="POST">
+                <form action="{{ url_for('location.add_new_location') }}" method="POST">
+                    <input type="hidden" name="marker_id" id="marker_id">
+                    <input type="hidden" name="latitude" id="latitude">
+                    <input type="hidden" name="longitude" id="longitude">
 
-                    <input type="hidden"
-                           name="marker_id"
-                           id="marker_id">
-
-                    <input type="hidden"
-                           name="latitude"
-                           id="latitude">
-
-                    <input type="hidden"
-                           name="longitude"
-                           id="longitude">
-
-
-                    <p id="marker-status">
-                        Please select a marker on the map.
-                    </p>
-
+                    <p id="marker-status">Please select a marker on the map.</p>
 
                     <!-- Location name -->
-
                     <div class="field">
-
-                        <label for="room_code">
-                            Location Name
-                        </label>
-
-                        <input type="text"
-                               id="room_code"
-                               name="room_code"
-                               placeholder="e.g. CQAR2001"
-                               required>
-
+                        <label for="room_code">Location Name</label>
+                        <input type="text" id="room_code" name="room_code" placeholder="e.g. CQAR2001" required>
                     </div>
-
 
                     <!-- Category -->
-
                     <div class="field">
-
-                        <label for="category">
-                            Category
-                        </label>
-
-                        <select id="category"
-                                name="category"
-                                required>
-
+                        <label for="category_id">Category</label>
+                        <select id="category_id" name="category_id" required>
                             <option value="">Select Category</option>
-
-                            <option value="FCI">FCI</option>
-                            <option value="FOE">FOE</option>
-                            <option value="FAC">FAC</option>
-                            <option value="FCM">FCM</option>
-                            <option value="FOM">FOM</option>
-
+                            {% for category in categories %}
+                                <option value="{{ category['id'] }}">{{ category['category_name'] }}</option>
+                            {% endfor %}
                         </select>
-
                     </div>
-
 
                     <!-- Description -->
-
                     <div class="field">
-
-                        <label for="location_description">
-                            Description
-                        </label>
-
-                        <textarea
-                            id="location_description"
-                            name="location_description"
-                            rows="3"
-                            placeholder="Optional">
-                        </textarea>
-
+                        <label for="location_description">Description</label>
+                        <textarea id="location_description" name="location_description" rows="3" placeholder="Optional"></textarea>
                     </div>
 
-
                     <!-- Add button -->
-
-                    <button type="submit"
-                            class="add-btn"
-                            id="add-btn"
-                            disabled>
-
-                        + ADD
-
-                    </button>
-
+                    <button type="submit" class="add-btn" id="add-btn" disabled>+ ADD</button>
                 </form>
-
             </section>
 
-
             <!-- LIST OF LOCATIONS -->
-
             <section class="location-list">
 
                 <section class="location-title">
-
                     <h2>Locations</h2>
-
-                    <p class="total">
-                        Total: {{ locations|length }}
-                    </p>
-
+                    <p class="total">Total: {{ locations|length }}</p>
                 </section>
 
-
                 <!-- Flash messages -->
-
                 {% with messages = get_flashed_messages() %}
-
                     {% for message in messages %}
-
-                        <div class="flash-message">
-                            {{ message }}
-                        </div>
-
+                        <div class="flash-message">{{ message }}</div>
                     {% endfor %}
-
                 {% endwith %}
 
-
                 <div class="chip-list">
-
                     {% for location in locations %}
-
-                    <details class="location-chip"
-                             data-marker-id="{{ location['marker_id'] }}">
+                    <details class="location-chip" data-marker-id="{{ location['marker_id'] }}">
 
                         <summary>
-
-                            <span class="chip-name">
-                                {{ location['room_code'] }}
-                            </span>
-
-                            <span class="chip-badge">
-                                {{ location['category'] }}
-                            </span>
-
-                            <span class="chip-wrench"
-                                  title="Edit / Delete">
-
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                     width="24"
-                                     height="24"
-                                     viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="2"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round">
-
+                            <span class="chip-name">{{ location['room_code'] }}</span>
+                            <span class="chip-badge">{{ location['category_name'] or 'Uncategorized' }}</span>
+                            <span class="chip-wrench" title="Edit / Delete">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>
-
-                                    <circle cx="12"
-                                            cy="12"
-                                            r="3"/>
-
+                                    <circle cx="12" cy="12" r="3"/>
                                 </svg>
-
                             </span>
-
                         </summary>
-
 
                         <div class="chip-panel">
 
                             <!-- Edit form -->
-
-                            <form action="{{ url_for('location.edit_location', location_id=location['id']) }}"
-                                  method="POST"
-                                  class="edit-form">
-
+                            <form action="{{ url_for('location.edit_location', location_id=location['id']) }}" method="POST" class="edit-form">
 
                                 <div class="edit-row">
+                                    <input type="text" name="room_code" value="{{ location['room_code'] }}" required>
 
-                                    <input type="text"
-                                           name="room_code"
-                                           value="{{ location['room_code'] }}"
-                                           required>
-
-
-                                    <select name="category" required>
-
-                                        {% for fac in ['FCI', 'FOE', 'FAC', 'FCM', 'FOM'] %}
-
-                                            <option value="{{ fac }}"
-                                                {% if location['category'] == fac %}selected{% endif %}>
-
-                                                {{ fac }}
-
-                                            </option>
-
-                                        {% endfor %}
-
-                                    </select>
-
+                                <select name="category_id" required>
+                                    {% for category in categories %}
+                                        <option value="{{ category['id'] }}" {% if location['category_id'] == category['id'] %}selected{% endif %}>{{ category['category_name'] }}</option>
+                                    {% endfor %}
+                                </select>
+                                
                                 </div>
-
 
                                 <!-- Description -->
-
                                 <div class="edit-row description-row">
-
-                                    <label for="desc-{{ location['id'] }}">
-                                        Description
-                                    </label>
-
-                                    <textarea
-                                        id="desc-{{ location['id'] }}"
-                                        name="location_description"
-                                        rows="4"
-                                        placeholder="Optional">{{ location['description'] or '' }}</textarea>
-
+                                    <label for="desc-{{ location['id'] }}">Description</label>
+                                    <textarea id="desc-{{ location['id'] }}" name="location_description" rows="4" placeholder="Optional">{{ location['description'] or '' }}</textarea>
                                 </div>
-
 
                                 <!-- Edit and Delete buttons -->
-
                                 <div class="edit-actions">
-
-                                    <button type="submit"
-                                            class="edit-btn">
-
-                                        Save
-
-                                    </button>
-
-
-                                    <button type="submit"
-                                            class="delete-btn"
-                                            form="delete-{{ location['id'] }}">
-
-                                        Delete
-
-                                    </button>
-
+                                    <button type="submit" class="edit-btn">Save</button>
+                                    <button type="submit" class="delete-btn" form="delete-{{ location['id'] }}">Delete</button>
                                 </div>
-
                             </form>
-
 
                             <!-- Delete form -->
-
-                            <form id="delete-{{ location['id'] }}"
-                                  action="{{ url_for('location.remove_location', location_id=location['id']) }}"
-                                  method="POST">
-
-                            </form>
+                            <form id="delete-{{ location['id'] }}" action="{{ url_for('location.remove_location', location_id=location['id']) }}" method="POST"></form>
 
                         </div>
-
                     </details>
 
-
                     {% else %}
-
                         <p>No locations registered yet.</p>
-
                     {% endfor %}
-
                 </div>
-
             </section>
-
         </aside>
 
-
         <!-- RIGHT SIDE MAP -->
-
         <section class="map-container">
-
             <div id="map"></div>
-
         </section>
 
     </main>
 
-
     <!-- LEAFLET JAVASCRIPT -->
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 
-
     <script>
-
         // Create campus map
-
         const map = L.map("map", {
             minZoom: 17,
             maxZoom: 19,
@@ -353,213 +153,102 @@
                 [2.931058710832172, 101.64544904650079]
             ],
             maxBoundsViscosity: 1.0
-        }).setView(
-            [2.9278, 101.6419],
-            17
-        );
-
+        }).setView([2.9278, 101.6419], 17);
 
         // OpenStreetMap layer
-
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-
             maxZoom: 19,
-
             attribution: "&copy; OpenStreetMap contributors"
-
         }).addTo(map);
 
-
         // Get markers from Flask
-
         const availableMarkers = {{ available_markers | tojson }};
-
         const savedLocations = {{ saved_locations | tojson }};
 
-
         // Get HTML elements
-
-        const markerIdInput =
-            document.getElementById("marker_id");
-
-        const latitudeInput =
-            document.getElementById("latitude");
-
-        const longitudeInput =
-            document.getElementById("longitude");
-
-        const markerStatus =
-            document.getElementById("marker-status");
-
-        const addButton =
-            document.getElementById("add-btn");
-
+        const markerIdInput = document.getElementById("marker_id");
+        const latitudeInput = document.getElementById("latitude");
+        const longitudeInput = document.getElementById("longitude");
+        const markerStatus = document.getElementById("marker-status");
+        const addButton = document.getElementById("add-btn");
 
         // Store all marker objects
-
         const savedLocationMarkers = {};
-
         let highlightedMarker = null;
 
-
         // Highlight a marker
-
         function highlightMarker(marker) {
-
             // Remove previous highlight
-
             if (highlightedMarker) {
-
                 highlightedMarker.setZIndexOffset(0);
-
                 if (highlightedMarker._icon) {
-
                     highlightedMarker._icon.style.filter = "";
-
                 }
-
             }
-
 
             // Highlight the selected marker
-
             marker.setZIndexOffset(1000);
-
             if (marker._icon) {
-
-                marker._icon.style.filter =
-                    "hue-rotate(270deg) saturate(2)";
-
+                marker._icon.style.filter = "hue-rotate(270deg) saturate(2)";
             }
-
             highlightedMarker = marker;
-
         }
 
-
         // Display available markers
-
         availableMarkers.forEach(function(position) {
-
-            const marker = L.marker([
-
-                position.latitude,
-
-                position.longitude
-
-            ]).addTo(map);
-
+            const marker = L.marker([position.latitude, position.longitude]).addTo(map);
 
             // Select and highlight marker when clicked
-
             marker.on("click", function() {
-
                 // Store marker information
-
                 markerIdInput.value = position.id;
-
                 latitudeInput.value = position.latitude;
-
                 longitudeInput.value = position.longitude;
 
-
                 // Update selection status
-
-                markerStatus.textContent =
-                    "Selected marker: " + position.id;
-
+                markerStatus.textContent = "Selected marker: " + position.id;
 
                 // Enable Add button
-
                 addButton.disabled = false;
 
-
                 // Highlight clicked marker
-
                 highlightMarker(marker);
-
             });
-
         });
-
 
         // Display markers for saved locations
-
         savedLocations.forEach(function(position) {
-
-            const marker = L.marker([
-
-                position.latitude,
-
-                position.longitude
-
-            ]).addTo(map);
-
+            const marker = L.marker([position.latitude, position.longitude]).addTo(map);
 
             // Store marker using its marker ID
-
             savedLocationMarkers[String(position.marker_id)] = marker;
-
         });
-
 
         // Highlight marker when opening an existing location
-
         document.querySelectorAll(".location-chip").forEach(function(details) {
-
             details.addEventListener("toggle", function() {
-
                 // Only run when the location is opened
-
                 if (!this.open) {
-
                     return;
-
                 }
-
-
-                // Get marker ID
-
-                const markerId = this.dataset.markerId;
-
 
                 // Find its marker on the map
-
-                const marker = savedLocationMarkers[markerId];
-
-
+                const marker = savedLocationMarkers[this.dataset.markerId];
                 if (!marker) {
-
                     return;
-
                 }
 
-
-                // Highlight the marker
-
+                // Highlight the marker and move map to it
                 highlightMarker(marker);
-
-
-                // Move map to the selected marker
-
                 map.panTo(marker.getLatLng());
-
             });
-
         });
 
-
         // Fix map display size
-
         setTimeout(function() {
-
             map.invalidateSize();
-
         }, 200);
-
     </script>
 
-
 </body>
-
 </html>
