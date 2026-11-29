@@ -27,7 +27,7 @@ DATABASE = BASE_DIR / "mmu_navigator.db"
 
 admin_bp = Blueprint("admin", __name__)
 
-ADMIN_REGISTRATION_CODE = "MMU-Admin-2026"
+ADMIN_REGISTRATION_CODE = "mmunaviadmin"
 
 
 # ==========================================

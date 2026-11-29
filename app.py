@@ -5,7 +5,7 @@ from flask import Flask, render_template
 
 from admin import admin_bp, init_db
 
-from database import create_table
+from database import create_table, view_saved_locations
 from location import location_bp
 
 app = Flask(__name__)
@@ -32,8 +32,13 @@ app.register_blueprint(admin_bp)
 
 @app.route("/")
 def home():
-    return render_template("index.html")
 
+    saved_locations = view_saved_locations()
+
+    return render_template(
+        "index.html",
+        saved_locations=saved_locations
+    )
 
 if __name__ == "__main__":
     init_db()
