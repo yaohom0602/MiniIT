@@ -127,7 +127,7 @@ def add_location(room_code, category_id, description, marker_id):
         # Save the location
         conn.execute("""
             INSERT INTO locations
-            (room_code, category, description, marker_id)
+            (room_code, category_id, description, marker_id)
             VALUES (?, ?, ?, ?)
         """, (room_code, category_id, description, marker_id))
 

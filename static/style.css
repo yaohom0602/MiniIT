@@ -151,6 +151,7 @@ button, input, select, textarea {
 .chips {
   position: absolute;
   z-index: 999;
+  margin-left:35px;
   top: .9rem;
   left: 1rem;
   right: 1rem;
@@ -231,7 +232,13 @@ button, input, select, textarea {
   overflow: hidden;
 }
 
-
+.manage-container.category-page {
+  display: block;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  overflow-y: auto;
+}
 /* ---------- Left sidebar ---------- */
 
 .manage-sidebar {
@@ -691,6 +698,7 @@ button, input, select, textarea {
     padding: 0;
   }
 
+  
   .manage-sidebar {
     width: 100%;
     padding: 24px 16px;
