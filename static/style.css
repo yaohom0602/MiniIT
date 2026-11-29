@@ -1,10 +1,11 @@
 /* ---------- Design tokens: change these to rebrand ---------- */
+
 :root {
-  --chart:   #EAF1F4;  /* panel background */
+  --chart:   #EAF1F4;
   --paper:   #FFFFFF;
-  --ink:     #0F2A3D;  /* text and top bar */
+  --ink:     #0F2A3D;
   --line:    #C9D8E0;
-  --map-bg:  #D7E3E9;  /* placeholder map color */
+  --map-bg:  #D7E3E9;
 
   --font-head: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -14,70 +15,157 @@
   --panel-w: 360px;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body {
-  display: flex; flex-direction: column;
-  font: 400 1rem/1.5 var(--font-body);
-  color: var(--ink); background: var(--chart);
+
+/* ---------- General ---------- */
+
+*, *::before, *::after {
+  box-sizing: border-box;
 }
-a { color: inherit; }
-button, input { font: inherit; color: inherit; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font: 400 1rem/1.5 var(--font-body);
+  color: var(--ink);
+  background: var(--chart);
+}
+
+a {
+  color: inherit;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
 
 /* ---------- Top bar ---------- */
+
 .topbar {
   flex: 0 0 var(--topbar-h);
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding-inline: 1.25rem;
-  background: var(--ink); color: #fff;
+  background: var(--ink);
+  color: #fff;
 }
-.brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; font: 800 1.3rem var(--font-head); letter-spacing: -0.02em; }
-.admin-link { text-decoration: none; font-weight: 500; padding: .4em 1em; border: 2px solid rgba(255,255,255,.5); border-radius: var(--radius); }
 
-/* ---------- Layout ---------- */
-.app { flex: 1; display: flex; min-height: 0; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  text-decoration: none;
+  font: 800 1.3rem var(--font-head);
+  letter-spacing: -0.02em;
+}
+
+.admin-link {
+  text-decoration: none;
+  font-weight: 500;
+  padding: .4em 1em;
+  border: 2px solid rgba(255,255,255,.5);
+  border-radius: var(--radius);
+}
+
+
+/* ---------- Normal map page layout ---------- */
+
+.app {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
 
 .panel {
   flex: 0 0 var(--panel-w);
-  display: flex; flex-direction: column;
+  display: flex;
+  flex-direction: column;
   background: var(--chart);
   border-right: 1px solid var(--line);
 }
-.map { position: relative; flex: 1; min-width: 0; background: var(--map-bg); }
+
+.map {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--map-bg);
+}
+
 
 /* ---------- Search ---------- */
-.search { padding: 1rem; border-bottom: 1px solid var(--line); }
-.search-row { display: flex; gap: .5rem; }
-.search input {
-  flex: 1; min-width: 0; padding: .65em .85em;
-  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+
+.search {
+  padding: 1rem;
+  border-bottom: 1px solid var(--line);
 }
-.filter-btn { padding: .65em 1em; font-weight: 500; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
 
-.results { flex: 1; overflow-y: auto; padding: 1rem; }
+.search-row {
+  display: flex;
+  gap: .5rem;
+}
 
-.location-manager{
-  display:flex;
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: .65em .85em;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.filter-btn {
+  padding: .65em 1em;
+  font-weight: 500;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.results {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+
+/* ---------- Location manager ---------- */
+
+.location-manager {
+  display: flex;
   justify-content: center;
 }
-.location-manager:hover{
-  
-}
-/* ---------- Category chips (float over the map) ---------- */
-.chips {
-  position: absolute; 
-  margin-left:35px;
-  z-index: 999; 
-  top: .9rem; left: 1rem; right: 1rem; 
-  display: flex; 
-  gap: .6rem; 
-  flex-wrap: wrap; 
 
-  }
+.location-manager:hover {
+}
+
+
+/* ---------- Category chips ---------- */
+
+.chips {
+  position: absolute;
+  top: .9rem;
+  left: 1rem;
+  right: 1rem;
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+
 .chip {
-  display: inline-flex; align-items: center; gap: .5rem;
-  padding: .55em 1.1em; font-weight: 500;
-  background: var(--paper); color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55em 1.1em;
+  font-weight: 500;
+  background: var(--paper);
+  color: var(--ink);
   border-radius: 99px;
   box-shadow: 0 1px 4px rgba(15,42,61,.25);
 }
@@ -88,11 +176,13 @@ button, input { font: inherit; color: inherit; }
 .chip svg{
   display :block;
 }
+
+/* ---------- Category manager ---------- */
+
 .category-manager {
   position: relative;
 }
 
-/* Hide the default arrow */
 .category-manager summary {
   list-style: none;
   cursor: pointer;
@@ -102,12 +192,9 @@ button, input { font: inherit; color: inherit; }
   display: none;
 }
 
-
 .category-board {
-  display: none; /* Hide board until clicked */
-
+  display: none;
   position: fixed;
-
   width: 50%;
   height: 70vh;
   top: 50%;
@@ -121,83 +208,191 @@ button, input { font: inherit; color: inherit; }
   overflow-y: auto;
 }
 
-/* Show board ONLY when details is opened */
 .category-manager[open] .category-board {
   display: block;
 }
 
-/* ---------- MANAGEMENT PAGE ---------- */
+
+/* ==================================================
+   MANAGEMENT PAGE
+   ================================================== */
+
+
+/* ---------- Main two-column layout ---------- */
 
 .manage-container {
-    width: 100%;
-    padding: 32px;
-    zoom:1.1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--panel-w) minmax(0, 1fr);
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
-.manage-container h1 { margin: 0 0 24px; }
-.manage-container h2 { margin: 0 0 14px; font-size: 1.25rem; }
+
+/* ---------- Left sidebar ---------- */
+
+.manage-sidebar {
+  min-width: 0;
+  min-height: 0;
+  padding: 28px 24px;
+  overflow-y: auto;
+  background: var(--chart);
+  border-right: 1px solid var(--line);
+}
+
+.manage-container h1 {
+  margin: 0 0 24px;
+  font-family: var(--font-head);
+  font-size: 1.8rem;
+}
+
+.manage-container h2 {
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+}
+
+
+/* ---------- Map container ---------- */
+
+.map-container {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: var(--map-bg);
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  z-index: 1;
+}
+
+
+/* ---------- Flash messages ---------- */
 
 .flash-message {
-    padding: 12px;
-    margin-bottom: 20px;
-    background: #e8f5ed;
-    color: #176b50;
-    border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 20px;
+  background: #e8f5ed;
+  color: #176b50;
+  border-radius: 6px;
 }
 
-/* ----- Add form: fields side by side ----- */
 
-.manage-form { margin-bottom: 36px; }
+/* ---------- Add location form ---------- */
+
+.manage-form {
+  margin-bottom: 36px;
+}
 
 .manage-form form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
 }
+
+
+/* ---------- Form fields ---------- */
 
 .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1 1 220px;
-    max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: none;
+  flex: none;
 }
 
-.field label { font-weight: 500; }
+.field label {
+  font-weight: 500;
+}
 
 .manage-form input,
 .manage-form select,
+.manage-form textarea,
 .edit-form input,
-.edit-form select {
-    padding: 10px 12px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    background: #fff;
-    font: inherit;
+.edit-form select,
+.edit-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
 }
+
+.manage-form textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+
+/* ---------- Marker selection status ---------- */
+
+#marker-status {
+  padding: 10px 12px;
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: .9rem;
+  color: #176b50;
+}
+
+
+/* ---------- Buttons ---------- */
 
 .add-btn,
 .edit-btn,
 .delete-btn {
-    padding: 10px 16px;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font: inherit;
+  padding: 10px 16px;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
 }
-.add-btn    { background: #176b50; }
-.edit-btn   { background: #2865a5; }
-.delete-btn { background: #d64545; }
 
-/* ----- Location chips ----- */
-.location-title {
-    display:flex;
-    align-items: end;
-    gap:30px;
+.add-btn {
+  background: #176b50;
 }
-.total { margin: 0 0 16px; color: #666; }
+
+.add-btn:hover:not(:disabled) {
+  background: #12583f;
+}
+
+.add-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.edit-btn {
+  background: #2865a5;
+}
+
+.delete-btn {
+  background: #d64545;
+}
+
+
+/* ---------- Location chips ---------- */
+
+.location-title {
+  display: flex;
+  align-items: end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.total {
+  margin: 0 0 16px;
+  color: #666;
+}
 
 .chip-list {
     display: flex;
@@ -208,81 +403,100 @@ button, input { font: inherit; color: inherit; }
 }
 
 .location-chip {
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 999px;          /* pill when closed */
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 999px;
 }
 
 .location-chip[open] {
-    flex-basis: 100%;              /* open chip takes its own row */
-    max-width: 500px;
-    border-radius: 16px;
+  flex-basis: 100%;
+  max-width: 100%;
+  border-radius: 16px;
 }
 
 .location-chip summary {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 8px 8px 16px;
-    cursor: pointer;
-    list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 16px;
+  cursor: pointer;
+  list-style: none;
 }
-.location-chip summary::-webkit-details-marker { display: none; }
 
-.chip-name { font-weight: 500; }
+.location-chip summary::-webkit-details-marker {
+  display: none;
+}
+
+.chip-name {
+  font-weight: 500;
+}
 
 .chip-badge {
-    padding: 2px 10px;
-    font-size: .85rem;
-    background: #e8f5ed;
-    color: #176b50;
-    border-radius: 3px;
+  padding: 2px 10px;
+  font-size: .85rem;
+  background: #e8f5ed;
+  color: #176b50;
+  border-radius: 3px;
 }
 
 .chip-wrench {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    color: #8d8d8d;
-
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #8d8d8d;
 }
-.chip-wrench:hover,
-.location-chip[open] .chip-wrench { background: #eee; color: #000; }
 
-/* ----- Edit / delete area (only visible when wrench clicked) ----- */
+.chip-wrench:hover,
+.location-chip[open] .chip-wrench {
+  background: #eee;
+  color: #000;
+}
+
+
+/* ---------- Edit / delete area ---------- */
 
 .chip-panel {
-    padding: 12px 16px 16px;
-    border-top: 1px solid #eee;
+  padding: 12px 16px 16px;
+  border-top: 1px solid #eee;
 }
 
 .edit-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .edit-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
-.edit-row label { font-weight: 500; }
+
+.edit-row label {
+  font-weight: 500;
+}
 
 .edit-row input,
-.edit-row select { flex: 1; min-width: 0; }
-
-.edit-row .description-row{
-  flex-direction: column;
-  align-items:flex-start;
-  width:80%;
-  margin: 0 auto;
+.edit-row select {
+  flex: 1;
+  min-width: 0;
 }
-.edit-row textarea{
+
+
+/* Description field in edit form */
+
+.edit-row.description-row {
+  flex-direction: column;
+  align-items: flex-start;
   width: 100%;
-  resize: vertical;   
+  margin: 0;
+}
+
+.edit-row textarea {
+  width: 100%;
+  resize: vertical;
   min-height: 100px;
   padding: 10px;
   font-family: inherit;
@@ -291,12 +505,14 @@ button, input { font: inherit; color: inherit; }
   border-radius: 8px;
   box-sizing: border-box;
 }
-.edit-actions { display: flex; margin-left: auto; gap: 15px; }
 
-#map {
-  width: 100%;
-  height: 100%;
-  z-index: 1;
+
+/* Edit and delete buttons */
+
+.edit-actions {
+  display: flex;
+  margin-left: auto;
+  gap: 15px;
 }
 
 /* ----- Manage Category chips (inline edit) ----- */
@@ -425,10 +641,32 @@ button, input { font: inherit; color: inherit; }
 
 
 /* ---------- Mobile: panel stacks above the map ---------- */
+
+/* ==================================================
+   MOBILE RESPONSIVE
+   ================================================== */
+
 @media (max-width: 720px) {
-  .app { flex-direction: column; }
-  .panel { flex: 0 0 auto; max-height: 45%; border-right: 0; border-bottom: 1px solid var(--line); }
-  .map { flex: 1; }
+
+  /* Normal map page */
+
+  .app {
+    flex-direction: column;
+  }
+
+  .panel {
+    flex: 0 0 auto;
+    max-height: 45%;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .map {
+    flex: 1;
+  }
+
+
+  /* Category board */
 
   .category-board {
     width: 90%;
@@ -436,15 +674,82 @@ button, input { font: inherit; color: inherit; }
     padding: 15px;
   }
 
-  .manage-container { padding: 20px 16px; text-align: center; }
 
-  .manage-form form { flex-direction: column; align-items: center; }
-  .field { width: 100%; max-width: 360px; flex: none; text-align: left; }
+  /* Management page */
 
   .chip-list { justify-content: center;}
   .location-chip[open] { max-width: 100%; }
 
   .chip-panel { justify-content: center; }
   .edit-form { flex-direction: column; width: 100%; }
+
+  .manage-container {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 0;
+  }
+
+  .manage-sidebar {
+    width: 100%;
+    padding: 24px 16px;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .manage-container h1,
+  .manage-container h2 {
+    text-align: center;
+  }
+
+  .manage-form form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .field {
+    width: 100%;
+    max-width: none;
+    flex: none;
+    text-align: left;
+  }
+
+  .map-container {
+    width: 100%;
+    height: 55vh;
+    min-height: 380px;
+    flex: none;
+  }
+
+  #map {
+    width: 100%;
+    height: 100%;
+  }
+
+  .location-title {
+    justify-content: center;
+  }
+
+  .chip-list {
+    justify-content: center;
+  }
+
+  .location-chip[open] {
+    max-width: 100%;
+  }
+
+  .chip-panel {
+    justify-content: center;
+  }
+
+  .edit-form {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .edit-actions {
+    margin-left: 0;
+  }
 
 }
