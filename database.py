@@ -188,6 +188,7 @@ def view_saved_locations():
         SELECT locations.id,
                locations.room_code AS name,
                locations.category_id,
+               COALESCE(categories.category_name, 'Uncategorized') AS category,
                locations.description,
                locations.marker_id,
                marker_positions.latitude,
@@ -198,6 +199,9 @@ def view_saved_locations():
         INNER JOIN marker_positions
         ON locations.marker_id = marker_positions.id
 
+        LEFT JOIN categories
+        ON locations.category_id = categories.id
+        
         ORDER BY locations.room_code
     """).fetchall()
 
@@ -349,7 +353,7 @@ def search_locations(query):
                    .replace("%","\\%")
                    .replace("_","\\_"))
 
-    contains = f"%{cleaned}"
+    contains = f"%{cleaned}%"
     starts_with = f"{cleaned}%"
 
     results = conn.execute("""
@@ -361,12 +365,12 @@ def search_locations(query):
         FROM locations
 
         LEFT JOIN categories
-        ON locations.category_id = categories,id
+        ON locations.category_id = categories.id
 
         WHERE locations.marker_id IS NOT NULL
         AND(
             REPLACE(locations.room_code,' ','')LIKE ? ESCAPE '\\'
-            OR categories.category_name,LIKE ? ESCAPE '\\'
+            OR categories.category_name LIKE ? ESCAPE '\\'
             OR locations.description LIKE ? ESCAPE '\\'
         )
 

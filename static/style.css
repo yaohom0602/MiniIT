@@ -140,14 +140,13 @@ button, input, select, textarea {
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  width: 100%;
   padding: .65em .85em;
   margin-bottom: .5rem;
-  text-align: left;
+  text-decoration: none;
+  color: inherit;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  cursor: pointer;
 }
 
 .result-item:hover {
