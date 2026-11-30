@@ -188,6 +188,7 @@ def view_saved_locations():
         SELECT locations.id,
                locations.room_code AS name,
                locations.category_id,
+               COALESCE(categories.category_name, 'Uncategorized') AS category,
                locations.description,
                locations.marker_id,
                marker_positions.latitude,
@@ -198,6 +199,9 @@ def view_saved_locations():
         INNER JOIN marker_positions
         ON locations.marker_id = marker_positions.id
 
+        LEFT JOIN categories
+        ON locations.category_id = categories.id
+        
         ORDER BY locations.room_code
     """).fetchall()
 
