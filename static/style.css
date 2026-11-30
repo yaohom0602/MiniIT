@@ -127,6 +127,7 @@ button, input, select, textarea {
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
+/*-- Search Result --*/ 
 
 .results {
   flex: 1;
@@ -134,6 +135,36 @@ button, input, select, textarea {
   padding: 1rem;
 }
 
+.result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  width: 100%;
+  padding: .65em .85em;
+  margin-bottom: .5rem;
+  text-align: left;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.result-item:hover {
+  background: var(--map-bg);
+}
+
+.result-name {
+  font-weight: 500;
+}
+
+.result-category {
+  padding: 2px 10px;
+  font-size: .85rem;
+  background: #e8f5ed;
+  color: #176b50;
+  border-radius: 3px;
+}
 
 /* ---------- Location manager ---------- */
 
@@ -142,8 +173,7 @@ button, input, select, textarea {
   justify-content: center;
 }
 
-.location-manager:hover {
-}
+
 
 
 /* ---------- Category chips ---------- */
