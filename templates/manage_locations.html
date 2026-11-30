@@ -12,7 +12,13 @@
 
     <!-- HEADER -->
     <header class="topbar">
-        <a href="/" class="brand">MMU Navigator</a>
+        <a href="/" class="brand">
+        <img src="{{ url_for('static', filename='images/mmu_logo.png') }}"
+                alt="MMU Navigator Logo"
+                width="28" height="28">
+
+            <span>MMU Navigator</span>
+        </a>
         <a href="/" class="admin-link">Back to Map</a>
     </header>
 

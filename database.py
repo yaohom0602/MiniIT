@@ -344,3 +344,43 @@ def view_categories_with_locations():
 
     conn.close()
     return result
+
+def search_locations(query):
+    conn = get_connection()
+
+    cleaned =(query.replace(" ","")
+                   .replace("\\","\\\\")
+                   .replace("%","\\%")
+                   .replace("_","\\_"))
+
+    contains = f"%{cleaned}%"
+    starts_with = f"{cleaned}%"
+
+    results = conn.execute("""
+        SELECT locations.id,
+               locations.room_code AS name,
+               locations.description,
+               COALESCE(categories.category_name, 'Uncategorized') AS category
+            
+        FROM locations
+
+        LEFT JOIN categories
+        ON locations.category_id = categories.id
+
+        WHERE locations.marker_id IS NOT NULL
+        AND(
+            REPLACE(locations.room_code,' ','')LIKE ? ESCAPE '\\'
+            OR categories.category_name LIKE ? ESCAPE '\\'
+            OR locations.description LIKE ? ESCAPE '\\'
+        )
+
+        ORDER BY
+            CASE WHEN REPLACE(locations.room_code,' ','')LIKE ? ESCAPE '\\'
+                THEN 0 ELSE 1 END,
+            locations.room_code 
+    """,(contains,contains,contains,starts_with)).fetchall()
+
+    conn.close()
+
+    return [dict(row) for row in results]
+    

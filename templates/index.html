@@ -45,20 +45,9 @@
 
         <a href="/" class="brand">
 
-            <svg width="28"
-                 height="28"
-                 viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2"
-                 aria-hidden="true">
-
-                <circle cx="12" cy="12" r="10"/>
-
-                <path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"
-                      fill="currentColor"/>
-
-            </svg>
+        <img src="{{ url_for('static', filename='images/mmu_logo.png') }}"
+                alt="MMU Navigator Logo"
+                width="28" height="28">
 
             <span>MMU Navigator</span>
 
@@ -120,10 +109,14 @@
 
             <!-- SEARCH -->
             <div class="search">
-                <div class="search-row">
+                 <form action="{{ url_for('home') }}" method="GET" class="search-row">
                     <input type="search"
-                           placeholder="Search here [CQCR3001]">
-                </div>
+                           name="q"
+                           value="{{query}}"
+                           placeholder="Search here [CQCR3001]"
+                           autocomplete="off">
+                    <button type="submit" class="filter-btn">Search</button>
+                 </form>
             </div>
 
 
@@ -131,15 +124,27 @@
             <!-- SEARCH RESULTS -->
 
             <div class="results">
+                {% if query %}
+                    {% for loc in results %}
+                        <a class="result-item"
+                            href="{{ url_for('home',q=query,location=loc['id'])}}">
+                            <span class="result-name">{{loc['name']}}</span>
+                            <span class="result-category">{{loc['category']}}</span>
+                        </a>
+                    {% else %}
+                        <p>No locations found.</p>
+                    {% endfor %}
+                {% endif %}
+
+            </div>
 
                 <div class="location-manager">
                     <a href="{{ url_for('location.manage_locations') }}">
                         Manage Location
                     </a>
-
                 </div>
 
-            </div>
+
 
         </aside>
 
@@ -223,21 +228,21 @@
         // GET SAVED LOCATIONS FROM DATABASE
 
         const locations = {{ saved_locations | tojson }};
-
+       // Location chosen from the search results (null if none)
+        const selectedLocation = {{ selected | tojson }}; 
 
 
         // DISPLAY SAVED LOCATIONS ON THE MAP
 
-        locations.forEach(function(location) {
-
+        locations.forEach(function(loc) {
 
             // Create marker using saved coordinates
 
             const marker = L.marker([
 
-                location.latitude,
+                loc.latitude,
 
-                location.longitude
+                loc.longitude
 
             ]).addTo(map);
 
@@ -247,18 +252,23 @@
 
             marker.bindPopup(`
 
-                <h3>${location.name}</h3>
+                <h3>${loc.name}</h3>
 
                 <p>
-                    <b>Category:</b> ${location.category}
+                    <b>Category:</b> ${loc.category}
                 </p>
 
                 <p>
-                    ${location.description || ""}
+                    ${loc.description || ""}
                 </p>
 
             `);
 
+            // Open this marker's popup if it was chosen in the search results
+            if (selectedLocation && loc.id === selectedLocation.id) {
+                map.setView(marker.getLatLng(), 19);
+                marker.openPopup();
+            }
         });
 
 

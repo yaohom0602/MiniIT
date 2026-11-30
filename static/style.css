@@ -86,6 +86,7 @@ button, input, select, textarea {
 .panel {
   flex: 0 0 var(--panel-w);
   display: flex;
+  min-height: 0;
   flex-direction: column;
   background: var(--chart);
   border-right: 1px solid var(--line);
@@ -127,6 +128,7 @@ button, input, select, textarea {
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
+/*-- Search Result --*/ 
 
 .results {
   flex: 1;
@@ -134,17 +136,45 @@ button, input, select, textarea {
   padding: 1rem;
 }
 
+.result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .65em .85em;
+  margin-bottom: .5rem;
+  text-decoration: none;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.result-item:hover {
+  background: var(--map-bg);
+}
+
+.result-name {
+  font-weight: 500;
+}
+
+.result-category {
+  padding: 2px 10px;
+  font-size: .85rem;
+  background: #e8f5ed;
+  color: #176b50;
+  border-radius: 3px;
+}
 
 /* ---------- Location manager ---------- */
 
 .location-manager {
   display: flex;
   justify-content: center;
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+  background: var(--chart);
 }
-
-.location-manager:hover {
-}
-
 
 /* ---------- Category chips ---------- */
 
@@ -227,7 +257,6 @@ button, input, select, textarea {
   display: grid;
   grid-template-columns: var(--panel-w) minmax(0, 1fr);
   width: 100%;
-  min-height: 0;
   padding: 0;
   overflow: hidden;
 }

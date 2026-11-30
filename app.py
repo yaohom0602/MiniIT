@@ -1,12 +1,12 @@
 import os
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, render_template,request
 
 from admin import admin_bp, init_db
 
 
-from database import create_table, view_categories,view_saved_locations
+from database import create_table, view_categories,view_saved_locations,search_locations
 from location import location_bp
 from category import category_bp
 
@@ -35,14 +35,26 @@ app.register_blueprint(admin_bp)
 
 @app.route("/")
 def home():
-    
+    query = request.args.get("q","").strip()
+    selected_id = request.args.get("location",type=int)
+
     categories = view_categories()
     saved_locations = view_saved_locations()
-    
+
+    results = search_locations(query) if query else[]
+
+    selected = next(
+        (loc for loc in saved_locations if loc["id"] == selected_id),
+        None
+    )
+
     return render_template(
         "index.html",
         categories=categories,
-        saved_locations=saved_locations
+        saved_locations=saved_locations,
+        query=query,
+        results=results,
+        selected= selected
     )
 
 if __name__ == "__main__":
