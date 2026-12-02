@@ -182,18 +182,6 @@ body {
     color: #174ea6;
 }
 
-/* MOBILE */
-
-@media (max-width: 480px) {
-    .login-card {
-        padding: 28px 22px;
-    }
-
-    .login-topbar {
-        padding: 0 20px;
-    }
-}
-
 /* REGISTER LINK */
 
 .register-link {
@@ -231,4 +219,136 @@ body {
     border-radius: 8px;
     font-size: 14px;
     margin-bottom: 18px;
+}
+
+/* PASSWORD RECOVERY PAGE IMPROVEMENTS */
+
+.topbar {
+    width: 100%;
+    height: 3.5rem;
+    min-height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.25rem;
+    background-color: #0F2A3D !important;
+    color: #FFFFFF;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    text-decoration: none;
+    color: #FFFFFF;
+
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.admin-brand img {
+    display: block;
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.admin-label {
+    color: #FFFFFF;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+
+/* Better card spacing */
+
+.login-card {
+    max-width: 440px;
+    padding: 42px 40px;
+}
+
+/* Heading and description */
+
+.login-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-heading h1 {
+    font-size: 27px;
+    line-height: 1.3;
+}
+
+.login-heading p {
+    max-width: 320px;
+    margin: 0 auto;
+    line-height: 1.7;
+}
+
+/* Icon */
+
+.login-icon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 20px;
+}
+
+/* Form spacing */
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group input {
+    min-height: 46px;
+    padding: 13px 15px;
+}
+
+/* Button */
+
+.login-button {
+    min-height: 48px;
+    margin-top: 4px;
+}
+
+/* Success message */
+
+.success-message {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Mobile adjustments */
+
+@media (max-width: 480px) {
+     .admin-topbar {
+        padding-inline: 1rem;
+    }
+
+    .admin-brand {
+        font-size: 1.05rem;
+        gap: 0.45rem;
+    }
+
+    .admin-brand img {
+        width: 25px;
+        height: 25px;
+    }
+
+    .admin-label {
+        font-size: 12px;
+    }
+
+    .login-card {
+        padding: 32px 24px;
+    }
+
+    .login-heading h1 {
+        font-size: 24px;
+    }
 }

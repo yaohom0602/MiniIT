@@ -74,6 +74,32 @@ button, input, select, textarea {
   border-radius: var(--radius);
 }
 
+.admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.admin-email {
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.admin-logout-form {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.admin-logout-button {
+    background: transparent;
+    color: #FFFFFF;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
 
 /* ---------- Normal map page layout ---------- */
 

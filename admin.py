@@ -142,6 +142,7 @@ def admin_login():
 
             session["admin_id"] = admin["id"]
             session["admin_email"] = admin["email"]
+            session["admin_name"] = admin["name"]
 
             return redirect(url_for("home"))
 
