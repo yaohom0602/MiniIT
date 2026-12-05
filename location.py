@@ -20,7 +20,7 @@ location_bp = Blueprint("location", __name__)
 
 # Manage Locations page
 @location_bp.route("/manage_locations")
-@admin_required
+@admin_required 
 def manage_locations():
 
     categories = view_categories()

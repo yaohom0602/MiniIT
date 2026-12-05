@@ -163,6 +163,18 @@ def create_table():
         VALUES (?, ?, ?)
     """, PREDEFINED_MARKERS)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS feedback (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            feedback_type TEXT NOT NULL,
+            location_id INTEGER,
+            message TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'new',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (location_id) REFERENCES locations(id)
+                ON DELETE SET NULL
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -441,4 +453,25 @@ def search_locations(query):
     conn.close()
 
     return [dict(row) for row in results]
-    
+
+FEEDBACK_TYPES = ["Wrong location info", "Website bug / problem", "Suggestion", "Other"]
+
+def add_feedback(feedback_type,location_id,message):
+    conn = get_connection()
+
+    if location_id is not None:
+        #Check if the locations exists in the database
+        found = conn.execute(
+            "SELECT id FROM locations WHERE id = ?", (location_id,)
+        ).fetchone()
+        if found is None:
+            location_id = None
+
+    conn.execute("""
+        INSERT INTO feedback (feedback_type, location_id, message)
+        VALUES (?, ?, ?, ?)
+    """, (feedback_type, location_id, message))
+
+    conn.commit()
+    conn.close()
+
