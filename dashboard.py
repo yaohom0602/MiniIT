@@ -1,0 +1,49 @@
+from flask import (
+    Blueprint, render_template, flash,
+    redirect, url_for, request
+)
+
+from admin import admin_required, validate_csrf_token
+
+from database import (
+    FEEDBACK_TYPES,
+    add_feedback,
+    view_feedback,
+    set_feedback_status,
+    delete_feedback,
+    get_dashboard_stats,
+    view_locations
+)
+
+dashboard_bp = Blueprint("dashboard", __name__)
+
+STATUS_FILTERS = ("new", "resolved", "all")
+
+@dashboard_bp.route("/feedback", methods=["GET", "POST"])
+def feedback():
+
+    if request.method == "POST":
+        validate_csrf_token()
+
+        feedback_type = request.form.get("feedback_type", "")
+        location_id = request.form.get("location_id", type=int)
+        message = request.form.get("message", "").strip()
+        contact = request.form.get("contact", "").strip()[:100]
+
+        if feedback_type not in FEEDBACK_TYPES:
+            flash("Please choose a feedback type.")
+        elif not message:
+            flash("Please write your message.")
+        elif len(message) > 1000:
+            flash("Message is too long (maximum 1000 characters).")
+        else:
+            add_feedback(feedback_type, location_id, message, contact)
+            flash("Thank you! Your feedback has been sent.")
+
+        return redirect(url_for("dashboard.feedback"))
+
+    return render_template(
+        "feedback.html",
+        locations=view_locations(),
+        feedback_types=FEEDBACK_TYPES
+    )
