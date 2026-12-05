@@ -97,7 +97,11 @@
                         {% endif %}
                     </form>
 
-
+                    <form action="{{ url_for('dashboard.remove_feedback', feedback_id=item['id']) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="return_status" value="{{ status }}">
+                        <button type="submit" class="delete-btn">Delete</button>
+                    </form>
                 </div>
 
             </article>

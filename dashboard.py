@@ -79,3 +79,16 @@ def change_feedback_status(feedback_id):
         return_status = "new"
 
     return redirect(url_for("dashboard.admin_dashboard", status=return_status))
+
+@dashboard_bp.route("/admin/feedback/<int:feedback_id>/delete", methods=["POST"])
+@admin_required
+def remove_feedback(feedback_id):
+    validate_csrf_token()
+
+    return_status = request.form.get("return_status", "new")
+    if return_status not in STATUS_FILTERS:
+        return_status = "new"
+
+    delete_feedback(feedback_id)
+
+    return redirect(url_for("dashboard.admin_dashboard", status=return_status))
