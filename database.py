@@ -495,3 +495,18 @@ def view_feedback(status="all"):
     rows = conn.execute(query, params).fetchall()
     conn.close()
     return rows
+
+def set_feedback_status(feedback_id, status):
+    conn = get_connection()
+    conn.execute(
+        "UPDATE feedback SET status = ? WHERE id = ?",
+        (status, feedback_id)
+    )
+    conn.commit()
+    conn.close()
+
+def delete_feedback(feedback_id):
+    conn = get_connection()
+    conn.execute("DELETE FROM feedback WHERE id = ?", (feedback_id,))
+    conn.commit()
+    conn.close()
