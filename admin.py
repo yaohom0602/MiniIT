@@ -7,6 +7,8 @@ import hashlib
 from datetime import datetime, timedelta, timezone
 from contextlib import closing
 
+from functools import wraps
+
 from flask import (
     Blueprint, render_template, request,
     redirect, url_for, session, abort
@@ -108,6 +110,13 @@ def validate_csrf_token():
     ):
         abort(400, description="Invalid or missing CSRF token.")
 
+def admin_required(view):
+    @wraps(view)
+    def wrapped(*args,**kwargs):
+        if not session.get("admin_id"):
+            return redirect(url_for("admin.admin_login"))
+        return view(*args,**kwargs)
+    return wrapped
 
 # ==========================================
 # ADMIN LOGIN
