@@ -3,6 +3,8 @@ from pathlib import Path
 import sqlite3
 import secrets
 import hashlib
+import os
+import smtplib
 
 from datetime import datetime, timedelta, timezone
 from contextlib import closing
@@ -16,6 +18,8 @@ from werkzeug.security import (
     check_password_hash,
     generate_password_hash
 )
+
+from email.message import EmailMessage
 
 
 # ==========================================
@@ -107,6 +111,56 @@ def validate_csrf_token():
         )
     ):
         abort(400, description="Invalid or missing CSRF token.")
+
+# Email Function
+def send_reset_email(recipient, reset_url):
+
+    mail_username = os.getenv("MAIL_USERNAME")
+    mail_password = os.getenv("MAIL_PASSWORD")
+
+    if not mail_username or not mail_password:
+      print("Email credentials are missing.")
+      return False
+
+    msg = EmailMessage()
+
+    msg["Subject"] = "MMU Navigator - Password Reset"
+    msg["From"] = mail_username
+    msg["To"] = recipient
+
+    msg.set_content(f"""
+Hello,
+
+We received a request to reset your MMU Navigator admin password.
+
+Click the link below to reset your password:
+
+{reset_url}
+
+This link will expire in 15 minutes.
+
+If you did not request a password reset, you can ignore this email.
+
+Regards,
+MMU Navigator Team
+""")
+
+    try:
+        with smtplib.SMTP("smtp.gmail.com", 587) as server:
+            server.starttls()
+
+            server.login(
+                mail_username,
+                mail_password
+            )
+
+            server.send_message(msg)
+
+        return True
+
+    except Exception as e:
+        print("Failed to send password reset email:", e)
+        return False
 
 
 # ==========================================
@@ -288,13 +342,12 @@ def forgot_password():
                         _external=True
                     )
 
-                    print("\n========== PASSWORD RESET ==========")
-                    print(f"Admin email: {email}")
-                    print(f"Reset URL: {reset_url}")
-                    print("Expires in: 15 minutes")
-                    print("=================================\n")
+                    email_sent = send_reset_email(email, reset_url)
 
-        message = "If the account exists, a password reset link will be sent."
+                    if not email_sent:
+                      print("Password reset email could not be delivered.")
+
+                    message = "If the account exists, a password reset link will be sent."
 
     return render_template("forgot_password.html", message=message)
 
