@@ -510,3 +510,24 @@ def delete_feedback(feedback_id):
     conn.execute("DELETE FROM feedback WHERE id = ?", (feedback_id,))
     conn.commit()
     conn.close()
+
+def get_dashboard_stats():
+    conn = get_connection()
+
+    stats = {
+        "locations": conn.execute(
+            "SELECT COUNT(*) FROM locations").fetchone()[0],
+        "categories": conn.execute(
+            "SELECT COUNT(*) FROM categories").fetchone()[0],
+        "free_markers": conn.execute("""
+            SELECT COUNT(*) FROM marker_positions
+            WHERE id NOT IN (
+                SELECT marker_id FROM locations WHERE marker_id IS NOT NULL
+            )
+        """).fetchone()[0],
+        "new_feedback": conn.execute(
+            "SELECT COUNT(*) FROM feedback WHERE status = 'new'").fetchone()[0],
+    }
+
+    conn.close()
+    return stats
