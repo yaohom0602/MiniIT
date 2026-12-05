@@ -1,112 +1,65 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
-
     <title>MMU Navigator</title>
-
     <!-- Google Fonts -->
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
-
     <link rel="preconnect"
           href="https://fonts.gstatic.com"
           crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=IBM+Plex+Sans:wght@400;500&display=swap"
           rel="stylesheet">
-
-
     <!-- CSS -->
-
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
-
-
     <!-- Leaflet CSS -->
-
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-
 </head>
-
-
 <body>
-
-
     <!-- TOP BAR -->
-
     <header class="topbar">
-
         <a href="/" class="brand">
-
         <img src="{{ url_for('static', filename='images/mmu_logo.png') }}"
                 alt="MMU Navigator Logo"
                 width="28" height="28">
-
             <span>MMU Navigator</span>
-
         </a>
 
-
         <div class="admin-actions">
-
             {% if session.get('admin_id') %}
-
                 <span class="admin-name">
                     {{ session.get('admin_name') }}
                 </span>
-
-
                 <form action="{{ url_for('admin.logout') }}"
                       method="POST"
                       class="admin-logout-form">
-
                     <input
                         type="hidden"
                         name="csrf_token"
                         value="{{ csrf_token() }}"
                     >
-
                     <button type="submit"
                             class="admin-link admin-logout-button">
-
                         Logout
-
                     </button>
-
                 </form>
-
-
             {% else %}
-
                 <a href="{{ url_for('admin.admin_login') }}"
                    class="admin-link">
-
                     Admin Login
-
                 </a>
-
             {% endif %}
-
         </div>
-
     </header>
-
-
-
 
     <!-- MAIN APPLICATION -->
     <div class="app">
-
         <!-- LEFT PANEL -->
         <aside class="panel">
-
             <!-- SEARCH -->
             <div class="search">
                  <form action="{{ url_for('home') }}" method="GET" class="search-row">
@@ -119,10 +72,7 @@
                  </form>
             </div>
 
-
-
             <!-- SEARCH RESULTS -->
-
             <div class="results">
                 {% if query %}
                     {% for loc in results %}
@@ -143,25 +93,30 @@
                         Manage Location
                     </a>
                 </div>
-
-
-
         </aside>
-
-
 
             <!-- MAP -->
             <main class="map">
             <!-- Category chips float over the top of the map -->
-                <div class="chips">
+                <div class="chips" id="category-filters">
 
-                    {% for category in categories %}
-                        <span class="chip">
-                            {{ category['svglink'] | safe }}
-                            {{ category['category_name'] }}
-                        </span>
-                    {% endfor %}
-                    
+                  <!-- Show all locations -->
+                  <button type="button"
+                        class="chip filter-chip active"
+                        data-category="All">
+                      All
+                  </button>
+
+                  <!-- Display categories from database -->
+                  {% for category in categories %}
+                   <button type="button"
+                        class="chip filter-chip"
+                        data-category="{{ category['category_name'] }}">
+
+                        {{ category['svglink'] | safe }}
+                        {{ category['category_name'] }}
+                    </button>
+                  {% endfor %}
                         <span class="chip">
                         <a href="{{url_for('category.manage_categories')}}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench preview-icon"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>
@@ -169,122 +124,114 @@
                         </span>
                 </div>
 
-
-
             <!-- MAP CONTAINER -->
-
             <div id="map"></div>
-
-
         </main>
-
     </div>
 
-
-
     <!-- LEAFLET JAVASCRIPT -->
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
-
-
-
     <script>
-
-
         // CREATE CAMPUS MAP
-
         const map = L.map("map", {
-
-            minZoom: 17,
-
-            maxZoom: 19,
-
+            minZoom: 16,
+            maxZoom: 19.5,
+            scrollWheelZoom: true,
             maxBounds: [
-
-                [2.924961972905159, 101.63835728600566],
-
-                [2.931058710832172, 101.64544904650079]
-
+                [2.9333343187326957, 101.64674414055827],
+                [2.9223837616212895, 101.6367877808919]
             ],
-
             maxBoundsViscosity: 1.0
-
         }).setView([2.9278, 101.6419], 17);
 
-
-
         // OPENSTREETMAP LAYER
-
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-
-            maxZoom: 19,
-
+            maxZoom: 19.5,
             attribution: "&copy; OpenStreetMap contributors"
-
         }).addTo(map);
 
-
-
         // GET SAVED LOCATIONS FROM DATABASE
-
         const locations = {{ saved_locations | tojson }};
        // Location chosen from the search results (null if none)
         const selectedLocation = {{ selected | tojson }}; 
 
+        // CREATE A LAYER FOR THE MARKERS
+        const markerLayer = L.layerGroup().addTo(map);
+        // DISPLAY LOCATIONS BASED ON SELECTED CATEGORY
+        function showLocations(selectedCategory) {
+           // Remove existing markers
+           markerLayer.clearLayers();
+           // Filter locations
+           const filteredLocations = selectedCategory === "All"
+             ? locations
+             : locations.filter(function(loc) {
+               return loc.category === selectedCategory;
+             });
+           // Display filtered markers
+           filteredLocations.forEach(function(loc) {
+              const marker = L.marker([
+                 loc.latitude,
+                 loc.longitude
+              ]).addTo(markerLayer);
 
-        // DISPLAY SAVED LOCATIONS ON THE MAP
+           // Display location information when marker is clicked
+           marker.bindPopup(`
+              <h3>${loc.name}</h3>
+               <p>
+                  <b>Category:</b> ${loc.category}
+               </p>
+               <p>
+                  ${loc.description || ""}
+               </p>
+           `);
 
-        locations.forEach(function(loc) {
-
-            // Create marker using saved coordinates
-
-            const marker = L.marker([
-
-                loc.latitude,
-
-                loc.longitude
-
-            ]).addTo(map);
-
-
-
-            // Display location information when marker is clicked
-
-            marker.bindPopup(`
-
-                <h3>${loc.name}</h3>
-
-                <p>
-                    <b>Category:</b> ${loc.category}
-                </p>
-
-                <p>
-                    ${loc.description || ""}
-                </p>
-
-            `);
-
-            // Open this marker's popup if it was chosen in the search results
-            if (selectedLocation && loc.id === selectedLocation.id) {
-                map.setView(marker.getLatLng(), 19);
-                marker.openPopup();
+           // Open marker selected from search results
+           if (selectedLocation && loc.id === selectedLocation.id) {
+              map.setView(marker.getLatLng(), 19);
+              marker.openPopup();
             }
+            });
+        }
+
+
+// GET CATEGORY FILTER BUTTONS
+
+const filterButtons = document.querySelectorAll(".filter-chip");
+
+
+// WHEN A CATEGORY BUTTON IS CLICKED
+
+filterButtons.forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        const selectedCategory = this.dataset.category;
+
+        showLocations(selectedCategory);
+
+
+        // Remove active style from all buttons
+        filterButtons.forEach(function(btn) {
+            btn.classList.remove("active");
         });
 
 
+        // Highlight selected button
+        this.classList.add("active");
+
+    });
+
+});
+
+
+// DISPLAY ALL LOCATIONS WHEN PAGE LOADS
+
+showLocations("All");
 
         // FIX MAP DISPLAY SIZE
-
         setTimeout(function() {
-
             map.invalidateSize();
-
         }, 200);
-
-
     </script>
-
-
 </body>
-
 </html>

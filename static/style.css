@@ -234,7 +234,22 @@ button, input, select, textarea {
 .chip svg{
   display :block;
 }
+/* ---------- Category filter buttons ---------- */
 
+.filter-chip {
+    cursor: pointer;
+    border: none;
+    font: inherit;
+}
+
+.filter-chip:hover {
+    background: var(--map-bg);
+}
+
+.filter-chip.active {
+    background: var(--ink);
+    color: white;
+}
 /* ---------- Category manager ---------- */
 
 .category-manager {
