@@ -63,3 +63,19 @@ def admin_dashboard():
         feedback_list=view_feedback(status),
         status=status
     )
+
+@dashboard_bp.route("/admin/feedback/<int:feedback_id>/status", methods=["POST"])
+@admin_required
+def change_feedback_status(feedback_id):
+    validate_csrf_token()
+
+    new_status = request.form.get("status", "")
+    return_status = request.form.get("return_status", "new")
+
+    if new_status in ("new", "resolved"):
+        set_feedback_status(feedback_id, new_status)
+
+    if return_status not in STATUS_FILTERS:
+        return_status = "new"
+
+    return redirect(url_for("dashboard.admin_dashboard", status=return_status))
