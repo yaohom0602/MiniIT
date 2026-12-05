@@ -475,3 +475,23 @@ def add_feedback(feedback_type,location_id,message):
     conn.commit()
     conn.close()
 
+def view_feedback(status="all"):
+    conn = get_connection()
+
+    query = """
+        SELECT feedback.*, locations.room_code AS location_name
+        FROM feedback
+        LEFT JOIN locations ON feedback.location_id = locations.id
+    """
+
+    params = ()
+
+    if status in ("new", "resolved"):
+        query += " WHERE feedback.status = ?"
+        params = (status,)
+
+    query += " ORDER BY feedback.created_at DESC, feedback.id DESC"
+
+    rows = conn.execute(query, params).fetchall()
+    conn.close()
+    return rows
