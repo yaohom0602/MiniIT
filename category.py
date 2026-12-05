@@ -11,10 +11,12 @@ from database import (
     delete_category,
     
 )
+from admin import admin_required
 
 category_bp = Blueprint("category", __name__)
 
 @category_bp.route("/manage_categories")
+@admin_required
 def manage_categories():
     categories = view_categories_with_locations()
 
