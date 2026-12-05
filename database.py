@@ -469,7 +469,7 @@ def add_feedback(feedback_type,location_id,message):
 
     conn.execute("""
         INSERT INTO feedback (feedback_type, location_id, message)
-        VALUES (?, ?, ?, ?)
+        VALUES (?, ?, ?)
     """, (feedback_type, location_id, message))
 
     conn.commit()

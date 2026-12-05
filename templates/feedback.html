@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Feedback - MMU Navigator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="/" class="brand">
+            <img src="{{ url_for('static', filename='images/mmu_logo.png') }}"
+                 alt="MMU Navigator Logo" width="28" height="28">
+            <span>MMU Navigator</span>
+        </a>
+        <a href="/" class="admin-link">Back to Map</a>
+    </header>
+
+    <main class="manage-container dashboard-page narrow">
+
+        <h1>Report / Feedback</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="manage-form feedback-card">
+            <form action="{{ url_for('dashboard.feedback') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="field">
+                    <label for="feedback_type">Type</label>
+                    <select id="feedback_type" name="feedback_type" required>
+                        <option value="">Select type</option>
+                        {% for t in feedback_types %}
+                            <option value="{{ t }}">{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="location_id">Related location (optional)</label>
+                    <select id="location_id" name="location_id">
+                        <option value="">None</option>
+                        {% for location in locations %}
+                            <option value="{{ location['id'] }}">{{ location['room_code'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="5"
+                              maxlength="1000" required></textarea>
+                </div>
+
+                <button type="submit" class="add-btn">Send Feedback</button>
+            </form>
+        </section>
+
+    </main>
+</body>
+</html>

@@ -28,7 +28,7 @@ def feedback():
         feedback_type = request.form.get("feedback_type", "")
         location_id = request.form.get("location_id", type=int)
         message = request.form.get("message", "").strip()
-        contact = request.form.get("contact", "").strip()[:100]
+
 
         if feedback_type not in FEEDBACK_TYPES:
             flash("Please choose a feedback type.")
@@ -37,7 +37,7 @@ def feedback():
         elif len(message) > 1000:
             flash("Message is too long (maximum 1000 characters).")
         else:
-            add_feedback(feedback_type, location_id, message, contact)
+            add_feedback(feedback_type, location_id, message)
             flash("Thank you! Your feedback has been sent.")
 
         return redirect(url_for("dashboard.feedback"))
@@ -46,4 +46,20 @@ def feedback():
         "feedback.html",
         locations=view_locations(),
         feedback_types=FEEDBACK_TYPES
+    )
+
+
+@dashboard_bp.route("/admin/dashboard")
+@admin_required
+def admin_dashboard():
+
+    status = request.args.get("status", "new")
+    if status not in STATUS_FILTERS:
+        status = "new"
+
+    return render_template(
+        "admin_dashboard.html",
+        stats=get_dashboard_stats(),
+        feedback_list=view_feedback(status),
+        status=status
     )
