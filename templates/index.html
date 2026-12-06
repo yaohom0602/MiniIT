@@ -42,10 +42,13 @@
                         name="csrf_token"
                         value="{{ csrf_token() }}"
                     >
-                    <button type="submit"
-                            class="admin-link admin-logout-button">
-                        Logout
-                    </button>
+                    <div class="admin-links">
+                        <a href="{{ url_for('dashboard.admin_dashboard') }}" class="admin-link">Dashboard</a>
+                        <button type="submit"
+                                class="admin-link admin-logout-button">
+                            Logout
+                        </button>
+                    </div>
                 </form>
             {% else %}
                 <a href="{{ url_for('admin.admin_login') }}"
@@ -88,10 +91,8 @@
 
             </div>
 
-                <div class="location-manager">
-                    <a href="{{ url_for('location.manage_locations') }}">
-                        Manage Location
-                    </a>
+                <div class="feedback">
+                    <a href="{{ url_for('dashboard.feedback') }}">Report / Feedback</a>
                 </div>
         </aside>
 
@@ -155,16 +156,27 @@
        // Location chosen from the search results (null if none)
         const selectedLocation = {{ selected | tojson }}; 
 
+        const searchQuery = {{ query | tojson }};
+        const searchIds = {{ results | map(attribute='id') | list | tojson }};
+        const isSearching = searchQuery !== "";
+
         // CREATE A LAYER FOR THE MARKERS
         const markerLayer = L.layerGroup().addTo(map);
         // DISPLAY LOCATIONS BASED ON SELECTED CATEGORY
-        function showLocations(selectedCategory) {
+        function showLocations(selectedCategory, useSearch) {
            // Remove existing markers
            markerLayer.clearLayers();
+            // Start from search results
+            const baseLocations = (useSearch && isSearching)
+                ? locations.filter(function(loc) {
+                    return searchIds.includes(loc.id);
+                })
+                : locations;
+
            // Filter locations
            const filteredLocations = selectedCategory === "All"
-             ? locations
-             : locations.filter(function(loc) {
+             ? baseLocations
+             : baseLocations.filter(function(loc) {
                return loc.category === selectedCategory;
              });
            // Display filtered markers
@@ -186,7 +198,7 @@
            `);
 
            // Open marker selected from search results
-           if (selectedLocation && loc.id === selectedLocation.id) {
+           if (useSearch && selectedLocation && loc.id === selectedLocation.id) {
               map.setView(marker.getLatLng(), 19);
               marker.openPopup();
             }
@@ -198,6 +210,12 @@
 
 const filterButtons = document.querySelectorAll(".filter-chip");
 
+// Clear the search box, the result list, and the ?q= in the address bar
+function clearSearch() {
+    document.querySelector(".search input").value = "";
+    document.querySelector(".results").innerHTML = "";
+    history.replaceState(null, "", window.location.pathname);
+}
 
 // WHEN A CATEGORY BUTTON IS CLICKED
 
@@ -207,8 +225,8 @@ filterButtons.forEach(function(button) {
 
         const selectedCategory = this.dataset.category;
 
-        showLocations(selectedCategory);
-
+        showLocations(selectedCategory,false);
+        clearSearch();
 
         // Remove active style from all buttons
         filterButtons.forEach(function(btn) {
@@ -226,7 +244,7 @@ filterButtons.forEach(function(button) {
 
 // DISPLAY ALL LOCATIONS WHEN PAGE LOADS
 
-showLocations("All");
+showLocations("All",true);
 
         // FIX MAP DISPLAY SIZE
         setTimeout(function() {

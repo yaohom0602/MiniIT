@@ -192,9 +192,9 @@ button, input, select, textarea {
   border-radius: 3px;
 }
 
-/* ---------- Location manager ---------- */
+/* ---------- Feedback ---------- */
 
-.location-manager {
+.feedback {
   display: flex;
   justify-content: center;
   padding: 1rem;
@@ -717,6 +717,173 @@ button, input, select, textarea {
 .category-grid .chip-list { margin-bottom: 0; gap: 8px; }
 .category-grid .tag { background: var(--chart); border-color: var(--line); }
 
+/* ---------- Admin dashboard ---------- */
+
+.manage-container.dashboard-page {
+  display: block;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  overflow-y: auto;
+}
+
+.manage-container.dashboard-page.narrow {
+  max-width: 640px;
+}
+
+.dashboard-welcome {
+  margin: -12px 0 24px;
+  color: #666;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 42, 61, .08);
+}
+
+.stat-card.highlight {
+  border-color: #2865a5;
+}
+
+.stat-number {
+  display: block;
+  font: 800 2rem var(--font-head);
+}
+
+.stat-label {
+  color: #666;
+  font-size: .9rem;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.action-card {
+  display: block;
+  padding: 18px 20px;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.action-card:hover {
+  background: var(--map-bg);
+}
+
+.action-card strong {
+  display: block;
+}
+
+.action-card span {
+  color: #666;
+  font-size: .9rem;
+}
+
+.feedback-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.feedback-tab {
+  padding: 6px 14px;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.feedback-tab.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+.feedback-item {
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid #2865a5;
+  border-radius: 12px;
+}
+
+.feedback-item.is-resolved {
+  border-left-color: #176b50;
+  opacity: .75;
+}
+
+.feedback-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.feedback-type {
+  font-weight: 500;
+}
+
+.feedback-location {
+  padding: 2px 10px;
+  font-size: .85rem;
+  background: #e8f5ed;
+  color: #176b50;
+  border-radius: 3px;
+}
+
+.feedback-date {
+  margin-left: auto;
+  font-size: .85rem;
+  color: #666;
+}
+
+.feedback-message {
+  margin: 0 0 8px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.feedback-contact {
+  margin: 0 0 8px;
+  font-size: .9rem;
+  color: #666;
+}
+
+.feedback-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.feedback-card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+/* ---------- Admin Buttons & Dashboard link---------- */
+.admin-links {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
 
 /* ---------- Mobile: panel stacks above the map ---------- */
 
