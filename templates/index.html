@@ -42,11 +42,13 @@
                         name="csrf_token"
                         value="{{ csrf_token() }}"
                     >
-                    <a href="{{ url_for('dashboard.admin_dashboard') }}" class="admin-link">Dashboard</a>
-                    <button type="submit"
-                            class="admin-link admin-logout-button">
-                        Logout
-                    </button>
+                    <div class="admin-links">
+                        <a href="{{ url_for('dashboard.admin_dashboard') }}" class="admin-link">Dashboard</a>
+                        <button type="submit"
+                                class="admin-link admin-logout-button">
+                            Logout
+                        </button>
+                    </div>
                 </form>
             {% else %}
                 <a href="{{ url_for('admin.admin_login') }}"
@@ -89,8 +91,7 @@
 
             </div>
 
-                <div class="location-manager">
-                    <a href="{{ url_for('location.manage_locations') }}">Manage Location</a>
+                <div class="feedback">
                     <a href="{{ url_for('dashboard.feedback') }}">Report / Feedback</a>
                 </div>
         </aside>

@@ -192,9 +192,9 @@ button, input, select, textarea {
   border-radius: 3px;
 }
 
-/* ---------- Location manager ---------- */
+/* ---------- Feedback ---------- */
 
-.location-manager {
+.feedback {
   display: flex;
   justify-content: center;
   padding: 1rem;
@@ -876,6 +876,13 @@ button, input, select, textarea {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 14px;
+}
+
+/* ---------- Admin Buttons & Dashboard link---------- */
+.admin-links {
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
 
 /* ---------- Mobile: panel stacks above the map ---------- */
