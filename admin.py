@@ -23,6 +23,10 @@ from werkzeug.security import (
 
 from email.message import EmailMessage
 
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+
 
 # ==========================================
 # ADMIN CONFIGURATION
