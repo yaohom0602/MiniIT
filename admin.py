@@ -126,7 +126,7 @@ def admin_required(view):
 def admin_login():
 
     if session.get("admin_id"):
-        return redirect(url_for("home"))
+        return redirect(url_for("dashboard.admin_dashboard"))
 
     error = None
 
@@ -153,7 +153,7 @@ def admin_login():
             session["admin_email"] = admin["email"]
             session["admin_name"] = admin["name"]
 
-            return redirect(url_for("home"))
+            return redirect(url_for("dashboard.admin_dashboard"))
 
         else:
             error = "Incorrect email or password. Please try again."
