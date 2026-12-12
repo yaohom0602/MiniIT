@@ -24,7 +24,7 @@
     <!-- TOP BAR -->
     <header class="topbar" {% if is_guide %}inert{% endif %}>
         <div class="header-left">
-            <a href="/" class="web-name">
+            <a href="/" class="brand">
             <img src="{{ url_for('static', filename='images/mmu_logo.png') }}"
                     alt="MMU Navigator Logo"
                     width="28" height="28">
@@ -96,6 +96,21 @@
                     {% endfor %}
                 {% endif %}
 
+                {% if search_history %}
+                    <div class="history-head">
+                        <h3>Recent searches</h3>
+                        <form action="{{ url_for('clear_history') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="history-clear">Clear</button>
+                        </form>
+                    </div>
+
+                    {% for term in search_history %}
+                        <a class="result-item" href="{{ url_for('home', q=term) }}">
+                            <span class="result-name">{{ term }}</span>
+                        </a>
+                    {% endfor %}
+                {% endif %}
             </div>
 
                 <div class="feedback">
