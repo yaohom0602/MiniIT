@@ -1,10 +1,11 @@
 import os
 from pathlib import Path
 
-from flask import Flask, render_template,request
+import json
+from urllib.parse import quote, unquote
 
-from admin import admin_bp, init_db
-
+from flask import Flask, render_template, request, make_response, redirect, url_for
+from admin import admin_bp, init_db, validate_csrf_token
 
 from database import create_table, view_categories,view_saved_locations,search_locations
 from location import location_bp
@@ -37,9 +38,36 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.register_blueprint(admin_bp)
 
 
+HISTORY_COOKIE = "search_history"
+HISTORY_LIMIT = 5
+
+
+def load_history():
+    raw = request.cookies.get(HISTORY_COOKIE)
+    if not raw:
+        return []
+
+    try:
+        items = json.loads(unquote(raw))
+    except ValueError:
+        return []
+
+    # The cookie can be edited by the user, so only accept a list of short strings
+    if not isinstance(items, list):
+        return []
+
+    return [i[:50] for i in items if isinstance(i, str)][:HISTORY_LIMIT]
+
+
+def add_to_history(history, query):
+    # Remove an older copy of the same search, then put it first
+    history = [h for h in history if h.lower() != query.lower()]
+    history.insert(0, query[:50])
+    return history[:HISTORY_LIMIT]
 
 @app.route("/")
 def home():
+    
     #Guide 
     tour = request.args.get("tour",type=int)
     tour_step = None
@@ -49,7 +77,7 @@ def home():
         tour = None
 
     is_guide = tour_step is not None
-    
+
     show_welcome = tour_step is None and (
         request.args.get("welcome") == "1"
         or request.cookies.get("welcome_seen") != WELCOME_VERSION
@@ -63,24 +91,49 @@ def home():
 
     results = search_locations(query) if query else[]
 
+    history = load_history()
+    save_history = bool(query) and len(results) > 0
+    if save_history:
+        history = add_to_history(history, query)
+
     selected = next(
         (loc for loc in saved_locations if loc["id"] == selected_id),
         None
     )
 
-    return render_template(
+    response = make_response(render_template(
         "index.html",
         categories=categories,
         saved_locations=saved_locations,
         query=query,
         results=results,
-        selected= selected,
+        selected=selected,
         tour=tour,
         tour_step=tour_step,
         tour_total=len(TOUR_STEPS),
         show_welcome=show_welcome,
-        is_guide =is_guide
-    )
+        is_guide=is_guide,
+        search_history=history
+    ))
+
+    if save_history:
+        response.set_cookie(
+            HISTORY_COOKIE,
+            quote(json.dumps(history)),
+            max_age=60 * 60 * 24 * 30,   
+            samesite="Lax",
+            httponly=True
+        )
+
+    return response
+
+@app.route("/search/clear", methods=["POST"])
+def clear_history():
+    validate_csrf_token()
+
+    response = redirect(url_for("home"))
+    response.delete_cookie(HISTORY_COOKIE)
+    return response
 
 if __name__ == "__main__":
     init_db()
