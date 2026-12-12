@@ -19,7 +19,7 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 </head>
-<body>
+<body class="{% if tour_step %}tour-{{ tour_step['key'] }}{% endif %}">
     <!-- TOP BAR -->
     <header class="topbar">
         <a href="/" class="brand">
@@ -30,6 +30,7 @@
         </a>
 
         <div class="admin-actions">
+            <a href="{{ url_for('home', welcome=1) }}" class="admin-link">Help</a>
             {% if session.get('admin_id') %}
                 <span class="admin-name">
                     {{ session.get('admin_name') }}
@@ -124,9 +125,51 @@
                         </a>
                         </span>
                 </div>
-
+            
             <!-- MAP CONTAINER -->
             <div id="map"></div>
+
+            <!-- POP UP -->
+            {% if show_welcome %}
+            <div class="modal-backdrop">
+                <div class="modal">
+
+                    <h2>Welcome to MMU Navigator</h2>
+
+                    <h3>What's new</h3>
+                    <ul>
+                        <li>Search by room code and zoom to locations.</li>
+                        <li>Filter locations by category.</li>
+                        <li>Send reports or suggestions to admins.</li>
+                    </ul>
+
+                    <h3>How it works</h3>
+                    <p>
+                        Every marker represents a campus location.
+                        Search or select a category to find locations,
+                        then click a marker to see its details.
+                    </p>
+
+                    <form action="{{ url_for('guide.dismiss_welcome') }}" method="POST"
+                        class="modal-actions">
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <button type="submit" class="filter-btn">
+                            Close
+                        </button>
+
+                        <button type="submit" name="start_tour" value="1" class="edit-btn">
+                            Take a quick guide
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+            {% endif %}
+
+            
         </main>
     </div>
 

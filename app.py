@@ -53,6 +53,7 @@ def home():
         None
     )
 
+    #guide
     tour = request.args.get("tour",type=int)
     tour_step = None
     if tour is not None and 1 <= tour <= len(TOUR_STEPS):
