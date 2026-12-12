@@ -27,10 +27,10 @@
                 alt="MMU Navigator Logo"
                 width="28" height="28">
             <span>MMU Navigator</span>
+            <a href="{{ url_for('home', welcome=1) }}" class="admin-link">Help</a>
         </a>
 
         <div class="admin-actions">
-            <a href="{{ url_for('home', welcome=1) }}" class="admin-link">Help</a>
             {% if session.get('admin_id') %}
                 <span class="admin-name">
                     {{ session.get('admin_name') }}
