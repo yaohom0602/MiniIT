@@ -46,6 +46,10 @@ button, input, select, textarea {
 
 
 /* ---------- Top bar ---------- */
+.is-guide .topbar,
+.is-guide .app {
+  pointer-events: none;
+}
 
 .topbar {
   flex: 0 0 var(--topbar-h);

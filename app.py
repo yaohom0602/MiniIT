@@ -40,7 +40,22 @@ app.register_blueprint(admin_bp)
 
 @app.route("/")
 def home():
-    query = request.args.get("q","").strip()
+    #Guide 
+    tour = request.args.get("tour",type=int)
+    tour_step = None
+    if tour is not None and 1 <= tour <= len(TOUR_STEPS):
+        tour_step = TOUR_STEPS[tour - 1]
+    else:
+        tour = None
+
+    is_guide = tour_step is not None
+    
+    show_welcome = tour_step is None and (
+        request.args.get("welcome") == "1"
+        or request.cookies.get("welcome_seen") != WELCOME_VERSION
+    )
+    #Search
+    query = "" if is_guide else request.args.get("q","").strip()
     selected_id = request.args.get("location",type=int)
 
     categories = view_categories()
@@ -53,19 +68,6 @@ def home():
         None
     )
 
-    #guide
-    tour = request.args.get("tour",type=int)
-    tour_step = None
-    if tour is not None and 1 <= tour <= len(TOUR_STEPS):
-        tour_step = TOUR_STEPS[tour - 1]
-    else:
-        tour = None
-
-    show_welcome = tour_step is None and (
-        request.args.get("welcome") == "1"
-        or request.cookies.get("welcome_seen") != WELCOME_VERSION
-    )
-
     return render_template(
         "index.html",
         categories=categories,
@@ -76,7 +78,8 @@ def home():
         tour=tour,
         tour_step=tour_step,
         tour_total=len(TOUR_STEPS),
-        show_welcome=show_welcome
+        show_welcome=show_welcome,
+        is_guide =is_guide
     )
 
 if __name__ == "__main__":
