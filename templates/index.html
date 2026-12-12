@@ -22,13 +22,18 @@
 <body class="{% if tour_step %}tour-{{ tour_step['key'] }}{% endif %}">
     <!-- TOP BAR -->
     <header class="topbar">
-        <a href="/" class="brand">
-        <img src="{{ url_for('static', filename='images/mmu_logo.png') }}"
-                alt="MMU Navigator Logo"
-                width="28" height="28">
-            <span>MMU Navigator</span>
-            <a href="{{ url_for('home', welcome=1) }}" class="admin-link">Help</a>
-        </a>
+        <div class="header-left">
+            <a href="/" class="web-name">
+            <img src="{{ url_for('static', filename='images/mmu_logo.png') }}"
+                    alt="MMU Navigator Logo"
+                    width="28" height="28">
+                <span>MMU Navigator</span>
+            </a>
+            
+            <a href="{{ url_for('home', welcome=1) }}" class="admin-link">
+                Help
+            </a>
+        </div>
 
         <div class="admin-actions">
             {% if session.get('admin_id') %}
@@ -169,6 +174,25 @@
             </div>
             {% endif %}
 
+            {% if tour_step %}
+            <div class="tour-overlay"></div>
+            <div class="tour-tip">
+                <h4>{{ tour_step['title'] }}</h4>
+                <p>{{ tour_step['text'] }}</p>
+                <div class="tour-footer">
+                    <span class="tour-count">{{ tour }} / {{ tour_total }}</span>
+                    <a class="filter-btn" href="{{ url_for('home') }}">Skip</a>
+                    {% if tour > 1 %}
+                        <a class="filter-btn" href="{{ url_for('home', tour=tour - 1) }}">Back</a>
+                    {% endif %}
+                    {% if tour < tour_total %}
+                        <a class="edit-btn" href="{{ url_for('home', tour=tour + 1) }}">Next</a>
+                    {% else %}
+                        <a class="edit-btn" href="{{ url_for('home') }}">Finish</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
             
         </main>
     </div>

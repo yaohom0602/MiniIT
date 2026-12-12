@@ -57,7 +57,13 @@ button, input, select, textarea {
   color: #fff;
 }
 
-.brand {
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.web-name {
   display: flex;
   align-items: center;
   gap: .6rem;
@@ -885,6 +891,114 @@ button, input, select, textarea {
     gap: 15px;
 }
 
+/* ---------- Welcome popup ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 42, 61, .55);
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
+}
+
+.modal h2 { margin: 0 0 16px; font-family: var(--font-head); }
+.modal h3 { margin: 18px 0 6px; font-size: 1rem; }
+.modal ul { margin: 0; padding-left: 1.2rem; }
+.modal p  { margin: 0; }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* ---------- Guide ---------- */
+
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 42, 61, .6);
+}
+
+/* Lift the highlighted part above the overlay */
+.tour-search .search,
+.tour-results .results,
+.tour-feedback .feedback,
+.tour-map .map,
+.tour-filters .chips,
+.tour-admin .admin-actions {
+  z-index: 2100;
+  outline: 3px solid #2865a5;
+  outline-offset: 2px;
+}
+
+.tour-search .search,
+.tour-results .results,
+.tour-feedback .feedback {
+  position: relative;
+  background: var(--chart);
+}
+
+.tour-admin .admin-actions {
+  position: relative;
+  background: var(--ink);
+}
+
+.tour-tip {
+  position: fixed;
+  z-index: 2200;
+  width: min(320px, 90vw);
+  padding: 16px 18px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .3);
+}
+
+.tour-tip h4 { margin: 0 0 6px; font-size: 1.05rem; }
+.tour-tip p  { margin: 0 0 14px; font-size: .95rem; }
+
+.tour-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-footer a {
+  display: inline-block;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tour-count {
+  margin-right: auto;
+  font-size: .85rem;
+  color: #666;
+}
+
+/* Where the tooltip sits for each step, so it doesn't cover what it explains */
+.tour-search .tour-tip   { left: calc(var(--panel-w) + 20px); top: 80px; }
+.tour-results .tour-tip  { left: calc(var(--panel-w) + 20px); top: 160px; }
+.tour-filters .tour-tip  { left: calc(var(--panel-w) + 40px); top: 150px; }
+.tour-map .tour-tip      { left: 50%; bottom: 40px; transform: translateX(-50%); }
+.tour-feedback .tour-tip { left: calc(var(--panel-w) + 20px); bottom: 40px; }
+.tour-admin .tour-tip    { right: 20px; top: 70px; }
+
 /* ---------- Mobile: panel stacks above the map ---------- */
 
 /* ==================================================
@@ -998,4 +1112,11 @@ button, input, select, textarea {
     margin-left: 0;
   }
 
+  .tour-tip {
+  left: 50% !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: 16px !important;
+  transform: translateX(-50%) !important;
+  }
 }
