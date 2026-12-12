@@ -83,20 +83,24 @@
             </div>
 
             <!-- SEARCH RESULTS -->
-            <div class="results">
-                {% if query %}
-                    {% for loc in results %}
-                        <a class="result-item"
-                            href="{{ url_for('home',q=query,location=loc['id'])}}">
-                            <span class="result-name">{{loc['name']}}</span>
-                            <span class="result-category">{{loc['category']}}</span>
-                        </a>
-                    {% else %}
-                        <p>No locations found.</p>
-                    {% endfor %}
-                {% endif %}
+            <div class="results {% if query %}has-query{% endif %}">
+                
+                <div class="search-results">
+                    {% if query %}
+                        {% for loc in results %}
+                            <a class="result-item"
+                            href="{{ url_for('home', q=query, location=loc['id']) }}">
+                                <span class="result-name">{{ loc['name'] }}</span>
+                                <span class="result-category">{{ loc['category'] }}</span>
+                            </a>
+                        {% else %}
+                            <p>No locations found.</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
 
                 {% if search_history %}
+                <div class="search-history">
                     <div class="history-head">
                         <h3>Recent searches</h3>
                         <form action="{{ url_for('clear_history') }}" method="POST">
@@ -110,7 +114,9 @@
                             <span class="result-name">{{ term }}</span>
                         </a>
                     {% endfor %}
+                </div>
                 {% endif %}
+
             </div>
 
                 <div class="feedback">
@@ -294,7 +300,8 @@ const filterButtons = document.querySelectorAll(".filter-chip");
 // Clear the search box, the result list, and the ?q= in the address bar
 function clearSearch() {
     document.querySelector(".search input").value = "";
-    document.querySelector(".results").innerHTML = "";
+    document.querySelector(".search-results").innerHTML = "";
+    document.querySelector(".results").classList.remove("has-query");
     history.replaceState(null, "", window.location.pathname);
 }
 

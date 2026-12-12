@@ -165,6 +165,9 @@ button, input, select, textarea {
   border-radius: var(--radius);
 }
 /*-- Search Result --*/ 
+.results.has-query .search-history {
+  display: none;
+}
 
 .results {
   flex: 1;
