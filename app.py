@@ -10,6 +10,8 @@ from database import create_table, view_categories,view_saved_locations,search_l
 from location import location_bp
 from category import category_bp
 from dashboard import dashboard_bp
+from guide import guide_bp, TOUR_STEPS, WELCOME_VERSION
+
 
 app = Flask(__name__)
 app.secret_key = "MMU"
@@ -18,6 +20,7 @@ app.secret_key = "MMU"
 app.register_blueprint(location_bp)
 app.register_blueprint(category_bp)
 app.register_blueprint(dashboard_bp)
+app.register_blueprint(guide_bp)
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -50,13 +53,29 @@ def home():
         None
     )
 
+    tour = request.args.get("tour",type=int)
+    tour_step = None
+    if tour is not None and 1 <= tour <= len(TOUR_STEPS):
+        tour_step = TOUR_STEPS[tour - 1]
+    else:
+        tour = None
+
+    show_welcome = tour_step is None and (
+        request.args.get("welcome") == "1"
+        or request.cookies.get("welcome_seen") != WELCOME_VERSION
+    )
+
     return render_template(
         "index.html",
         categories=categories,
         saved_locations=saved_locations,
         query=query,
         results=results,
-        selected= selected
+        selected= selected,
+        tour=tour,
+        tour_step=tour_step,
+        tour_total=len(TOUR_STEPS),
+        show_welcome=show_welcome
     )
 
 if __name__ == "__main__":
