@@ -362,6 +362,29 @@ button, input, select, textarea {
   z-index: 1;
 }
 
+#locate-btn {
+  position: absolute;
+  top: 75px;
+  right: 15px;
+  z-index: 1000;
+
+  padding: 10px 16px;
+  background: white;
+  color: #1e293b;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+#locate-btn:hover {
+  background: #f1f5f9;
+}
+
 
 /* ---------- Flash messages ---------- */
 
