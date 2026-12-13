@@ -154,6 +154,10 @@
                 </div>
             
             <!-- MAP CONTAINER -->
+            <button id="locate-btn" type="button">
+                My Location
+            </button>
+            
             <div id="map"></div>
 
         </main>
@@ -237,6 +241,84 @@
             maxZoom: 19.5,
             attribution: "&copy; OpenStreetMap contributors"
         }).addTo(map);
+
+        // GPS: SHOW USER'S CURRENT LOCATION
+const locateButton = document.getElementById("locate-btn");
+
+let userLocationMarker = null;
+let userAccuracyCircle = null;
+
+locateButton.addEventListener("click", function () {
+
+    // Check whether the browser supports GPS
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
+    }
+
+    locateButton.textContent = "Locating...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        // If location is successfully obtained
+        function (position) {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+
+            const userLatLng = [latitude, longitude];
+
+            // Remove previous GPS marker and accuracy circle
+            if (userLocationMarker) {
+                map.removeLayer(userLocationMarker);
+            }
+
+            if (userAccuracyCircle) {
+                map.removeLayer(userAccuracyCircle);
+            }
+
+            // Add marker showing the user's position
+            userLocationMarker = L.marker(userLatLng)
+                .addTo(map)
+                .bindPopup("You are here!")
+                .openPopup();
+
+            // Show approximate GPS accuracy
+            userAccuracyCircle = L.circle(userLatLng, {
+                radius: accuracy,
+                color: "#2563eb",
+                fillColor: "#3b82f6",
+                fillOpacity: 0.15
+            }).addTo(map);
+
+            // Move map to user's current location
+            map.setView(userLatLng, 18);
+
+            locateButton.textContent = "My Location";
+        },
+
+        // If location cannot be obtained
+        function (error) {
+            locateButton.textContent = "My Location";
+
+            if (error.code === error.PERMISSION_DENIED) {
+                alert("Location permission was denied. Please allow location access in your browser.");
+            } else if (error.code === error.POSITION_UNAVAILABLE) {
+                alert("Your current location is unavailable.");
+            } else if (error.code === error.TIMEOUT) {
+                alert("Location request timed out. Please try again.");
+            } else {
+                alert("Unable to retrieve your location.");
+            }
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        }
+    );
+});
 
         // GET SAVED LOCATIONS FROM DATABASE
         const locations = {{ saved_locations | tojson }};
