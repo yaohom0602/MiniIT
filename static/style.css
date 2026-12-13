@@ -1107,7 +1107,7 @@ button, input, select, textarea {
     padding: 0;
   }
 
-  
+
   .manage-sidebar {
     width: 100%;
     padding: 24px 16px;
@@ -1177,4 +1177,116 @@ button, input, select, textarea {
   bottom: 16px !important;
   transform: translateX(-50%) !important;
   }
+}
+
+
+/* ==================================================
+   GPS NAVIGATION
+   Added without changing the existing styles
+   ================================================== */
+
+/* Go button inside each location popup */
+.go-button {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 9px 14px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.go-button:hover {
+    background: #214b65;
+}
+
+/* Highlight only the destination marker */
+.destination-highlight {
+    filter: hue-rotate(95deg) saturate(2.2)
+            drop-shadow(0 0 6px rgba(245, 158, 11, .95));
+}
+
+/* Navigation information panel on the map */
+.navigation-panel {
+    position: absolute;
+    z-index: 1001;
+    left: 20px;
+    bottom: 20px;
+    width: min(320px, calc(100% - 40px));
+    padding: 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(15, 42, 61, .2);
+}
+
+.navigation-panel[hidden] {
+    display: none !important;
+}
+
+.navigation-panel h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-head);
+    font-size: 1.15rem;
+}
+
+.navigation-panel p {
+    margin: 0 0 8px;
+}
+
+#navigation-distance {
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+#compass-status {
+    color: #666;
+    font-size: .9rem;
+}
+
+.end-navigation-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px 14px;
+    background: #d64545;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.end-navigation-btn:hover {
+    background: #b83232;
+}
+
+/* Triangular arrow representing the direction the phone is facing */
+.user-arrow-icon {
+    background: transparent;
+    border: none;
+}
+
+.phone-direction-arrow {
+    width: 0;
+    height: 0;
+    margin: 2px auto 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-bottom: 25px solid #0F2A3D;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45));
+    transform: rotate(0deg);
+    transform-origin: 50% 50%;
+}
+
+/* Mobile navigation panel */
+@media (max-width: 720px) {
+    .navigation-panel {
+        left: 12px;
+        bottom: 12px;
+        width: min(320px, calc(100% - 24px));
+    }
 }

@@ -30,7 +30,7 @@
                     width="28" height="28">
                 <span>MMU Navigator</span>
             </a>
-            
+
             <a href="{{ url_for('home', welcome=1) }}" class="admin-link">
                 Help
             </a>
@@ -84,7 +84,7 @@
 
             <!-- SEARCH RESULTS -->
             <div class="results {% if query %}has-query{% endif %}">
-                
+
                 <div class="search-results">
                     {% if query %}
                         {% for loc in results %}
@@ -152,13 +152,23 @@
                         </a>
                         </span>
                 </div>
-            
+
             <!-- MAP CONTAINER -->
             <button id="locate-btn" type="button">
                 My Location
             </button>
-            
+
             <div id="map"></div>
+
+            <!-- NAVIGATION DETAILS -->
+            <div id="navigation-panel" class="navigation-panel" hidden>
+                <h3 id="destination-name"></h3>
+                <p id="navigation-distance">Getting your location...</p>
+                <p id="compass-status">Starting phone compass...</p>
+                <button id="end-navigation" type="button" class="end-navigation-btn">
+                    End Navigation
+                </button>
+            </div>
 
         </main>
     </div>
@@ -242,182 +252,546 @@
             attribution: "&copy; OpenStreetMap contributors"
         }).addTo(map);
 
-        // GPS: SHOW USER'S CURRENT LOCATION
-const locateButton = document.getElementById("locate-btn");
-
-let userLocationMarker = null;
-let userAccuracyCircle = null;
-
-locateButton.addEventListener("click", function () {
-
-    // Check whether the browser supports GPS
-    if (!navigator.geolocation) {
-        alert("Geolocation is not supported by your browser.");
-        return;
-    }
-
-    locateButton.textContent = "Locating...";
-
-    navigator.geolocation.getCurrentPosition(
-
-        // If location is successfully obtained
-        function (position) {
-            const latitude = position.coords.latitude;
-            const longitude = position.coords.longitude;
-            const accuracy = position.coords.accuracy;
-
-            const userLatLng = [latitude, longitude];
-
-            // Remove previous GPS marker and accuracy circle
-            if (userLocationMarker) {
-                map.removeLayer(userLocationMarker);
-            }
-
-            if (userAccuracyCircle) {
-                map.removeLayer(userAccuracyCircle);
-            }
-
-            // Add marker showing the user's position
-            userLocationMarker = L.marker(userLatLng)
-                .addTo(map)
-                .bindPopup("You are here!")
-                .openPopup();
-
-            // Show approximate GPS accuracy
-            userAccuracyCircle = L.circle(userLatLng, {
-                radius: accuracy,
-                color: "#2563eb",
-                fillColor: "#3b82f6",
-                fillOpacity: 0.15
-            }).addTo(map);
-
-            // Move map to user's current location
-            map.setView(userLatLng, 18);
-
-            locateButton.textContent = "My Location";
-        },
-
-        // If location cannot be obtained
-        function (error) {
-            locateButton.textContent = "My Location";
-
-            if (error.code === error.PERMISSION_DENIED) {
-                alert("Location permission was denied. Please allow location access in your browser.");
-            } else if (error.code === error.POSITION_UNAVAILABLE) {
-                alert("Your current location is unavailable.");
-            } else if (error.code === error.TIMEOUT) {
-                alert("Location request timed out. Please try again.");
-            } else {
-                alert("Unable to retrieve your location.");
-            }
-        },
-
-        {
-            enableHighAccuracy: true,
-            timeout: 10000,
-            maximumAge: 0
-        }
-    );
-});
-
         // GET SAVED LOCATIONS FROM DATABASE
         const locations = {{ saved_locations | tojson }};
-       // Location chosen from the search results (null if none)
-        const selectedLocation = {{ selected | tojson }}; 
-
+        const selectedLocation = {{ selected | tojson }};
         const searchQuery = {{ query | tojson }};
         const searchIds = {{ results | map(attribute='id') | list | tojson }};
         const isSearching = searchQuery !== "";
 
-        // CREATE A LAYER FOR THE MARKERS
+        // MAP MARKER LAYER
         const markerLayer = L.layerGroup().addTo(map);
-        // DISPLAY LOCATIONS BASED ON SELECTED CATEGORY
+
+        // GPS AND NAVIGATION ELEMENTS
+        const locateButton = document.getElementById("locate-btn");
+        const navigationPanel = document.getElementById("navigation-panel");
+        const destinationName = document.getElementById("destination-name");
+        const navigationDistance = document.getElementById("navigation-distance");
+        const compassStatus = document.getElementById("compass-status");
+        const endNavigationButton = document.getElementById("end-navigation");
+
+        let currentUserPosition = null;
+        let userLocationMarker = null;
+        let userAccuracyCircle = null;
+        let userArrowMarker = null;
+        let gpsWatchId = null;
+        let navigationDestination = null;
+        let activeCategory = "All";
+        let activeUseSearch = true;
+        let compassListening = false;
+        let phoneHeading = 0;
+
+        // DISPLAY THE NORMAL USER LOCATION MARKER
+        function showNormalUserMarker(latitude, longitude) {
+            const userLatLng = [latitude, longitude];
+
+            if (userArrowMarker) {
+                map.removeLayer(userArrowMarker);
+                userArrowMarker = null;
+            }
+
+            if (!userLocationMarker) {
+                userLocationMarker = L.marker(userLatLng)
+                    .addTo(map)
+                    .bindPopup("You are here!");
+            } else {
+                userLocationMarker.setLatLng(userLatLng);
+            }
+        }
+
+        // DISPLAY OR UPDATE THE GPS ACCURACY CIRCLE
+        function updateAccuracyCircle(latitude, longitude, accuracy) {
+            const userLatLng = [latitude, longitude];
+
+            if (!userAccuracyCircle) {
+                userAccuracyCircle = L.circle(userLatLng, {
+                    radius: accuracy || 0,
+                    color: "#2563eb",
+                    fillColor: "#3b82f6",
+                    fillOpacity: 0.15
+                }).addTo(map);
+            } else {
+                userAccuracyCircle.setLatLng(userLatLng);
+                userAccuracyCircle.setRadius(accuracy || 0);
+            }
+        }
+
+        // CREATE OR UPDATE THE TRIANGULAR PHONE-DIRECTION ARROW
+        function showUserDirectionArrow(latitude, longitude) {
+            const userLatLng = [latitude, longitude];
+
+            if (userLocationMarker) {
+                map.removeLayer(userLocationMarker);
+                userLocationMarker = null;
+            }
+
+            if (!userArrowMarker) {
+                const arrowIcon = L.divIcon({
+                    className: "user-arrow-icon",
+                    html: '<div class="phone-direction-arrow"></div>',
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15]
+                });
+
+                userArrowMarker = L.marker(userLatLng, {
+                    icon: arrowIcon,
+                    interactive: false,
+                    zIndexOffset: 2000
+                }).addTo(map);
+            } else {
+                userArrowMarker.setLatLng(userLatLng);
+            }
+
+            rotateUserArrow(phoneHeading);
+        }
+
+        // ROTATE THE ARROW TO MATCH THE DIRECTION THE PHONE IS FACING
+        function rotateUserArrow(heading) {
+            phoneHeading = heading;
+
+            if (userArrowMarker) {
+                const arrowElement = userArrowMarker.getElement();
+                if (arrowElement) {
+                    const arrow = arrowElement.querySelector(".phone-direction-arrow");
+                    if (arrow) {
+                        arrow.style.transform = "rotate(" + heading + "deg)";
+                    }
+                }
+            }
+        }
+
+        // RECEIVE A GPS POSITION AND UPDATE THE MAP
+        function updateUserPosition(latitude, longitude, accuracy) {
+            latitude = Number(latitude);
+            longitude = Number(longitude);
+
+            if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+                return;
+            }
+
+            currentUserPosition = {
+                latitude: latitude,
+                longitude: longitude
+            };
+
+            if (navigationDestination) {
+                showUserDirectionArrow(latitude, longitude);
+                updateNavigationDistance();
+            } else {
+                showNormalUserMarker(latitude, longitude);
+            }
+
+            if (typeof accuracy === "number") {
+                updateAccuracyCircle(latitude, longitude, accuracy);
+            }
+        }
+
+        // Make this function available if another GPS script needs to pass coordinates.
+        window.updateUserPosition = updateUserPosition;
+
+        // GET THE USER'S LOCATION ONCE WHEN "MY LOCATION" IS PRESSED
+        locateButton.addEventListener("click", function () {
+            if (!navigator.geolocation) {
+                alert("Geolocation is not supported by your browser.");
+                return;
+            }
+
+            if (navigationDestination && currentUserPosition) {
+                map.setView([
+                    currentUserPosition.latitude,
+                    currentUserPosition.longitude
+                ], 18);
+                return;
+            }
+
+            locateButton.textContent = "Locating...";
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    const latitude = position.coords.latitude;
+                    const longitude = position.coords.longitude;
+
+                    updateUserPosition(
+                        latitude,
+                        longitude,
+                        position.coords.accuracy
+                    );
+
+                    map.setView([latitude, longitude], 18);
+                    locateButton.textContent = "My Location";
+                },
+                function (error) {
+                    locateButton.textContent = "My Location";
+
+                    if (error.code === error.PERMISSION_DENIED) {
+                        alert("Location permission was denied. Please allow location access in your browser.");
+                    } else if (error.code === error.POSITION_UNAVAILABLE) {
+                        alert("Your current location is unavailable.");
+                    } else if (error.code === error.TIMEOUT) {
+                        alert("Location request timed out. Please try again.");
+                    } else {
+                        alert("Unable to retrieve your location.");
+                    }
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        });
+
+        // CALCULATE STRAIGHT-LINE DISTANCE USING THE HAVERSINE FORMULA
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const earthRadius = 6371000;
+            const toRadians = function (degrees) {
+                return degrees * Math.PI / 180;
+            };
+
+            const differenceLat = toRadians(lat2 - lat1);
+            const differenceLon = toRadians(lon2 - lon1);
+
+            const a =
+                Math.sin(differenceLat / 2) * Math.sin(differenceLat / 2) +
+                Math.cos(toRadians(lat1)) *
+                Math.cos(toRadians(lat2)) *
+                Math.sin(differenceLon / 2) *
+                Math.sin(differenceLon / 2);
+
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return earthRadius * c;
+        }
+
+        function formatDistance(distance) {
+            if (distance < 1000) {
+                return Math.round(distance) + " m";
+            }
+            return (distance / 1000).toFixed(2) + " km";
+        }
+
+        // UPDATE THE DISTANCE WHENEVER A NEW GPS POSITION IS RECEIVED
+        function updateNavigationDistance() {
+            if (!navigationDestination) {
+                return;
+            }
+
+            if (!currentUserPosition) {
+                navigationDistance.textContent = "Getting your location...";
+                return;
+            }
+
+            const distance = calculateDistance(
+                currentUserPosition.latitude,
+                currentUserPosition.longitude,
+                Number(navigationDestination.latitude),
+                Number(navigationDestination.longitude)
+            );
+
+            navigationDistance.textContent =
+                formatDistance(distance) + " away";
+        }
+
+        // READ THE DIRECTION THE PHONE IS FACING
+        function handleDeviceOrientation(event) {
+            let heading = null;
+
+            // iPhone Safari provides this compass heading.
+            if (typeof event.webkitCompassHeading === "number") {
+                heading = event.webkitCompassHeading;
+            } else if (typeof event.alpha === "number") {
+                heading = (360 - event.alpha) % 360;
+            }
+
+            if (heading !== null && Number.isFinite(heading)) {
+                rotateUserArrow(heading);
+                compassStatus.textContent = "Phone direction active";
+            }
+        }
+
+        // REQUEST COMPASS PERMISSION (REQUIRED BY SOME IPHONES)
+        async function startPhoneCompass() {
+            if (compassListening) {
+                return;
+            }
+
+            if (!("DeviceOrientationEvent" in window)) {
+                compassStatus.textContent = "Phone compass is not supported.";
+                return;
+            }
+
+            try {
+                if (typeof DeviceOrientationEvent.requestPermission === "function") {
+                    const permission = await DeviceOrientationEvent.requestPermission();
+
+                    if (permission !== "granted") {
+                        compassStatus.textContent = "Compass permission was not granted.";
+                        return;
+                    }
+                }
+
+                window.addEventListener(
+                    "deviceorientation",
+                    handleDeviceOrientation,
+                    true
+                );
+
+                compassListening = true;
+                compassStatus.textContent = "Waiting for phone direction...";
+            } catch (error) {
+                compassStatus.textContent = "Unable to access phone compass.";
+            }
+        }
+
+        // KEEP GETTING THE USER'S LOCATION WHILE NAVIGATION IS ACTIVE
+        function startGPSTracking() {
+            if (!navigator.geolocation) {
+                navigationDistance.textContent =
+                    "Geolocation is not supported by your browser.";
+                return;
+            }
+
+            if (gpsWatchId !== null) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+            }
+
+            gpsWatchId = navigator.geolocation.watchPosition(
+                function (position) {
+                    updateUserPosition(
+                        position.coords.latitude,
+                        position.coords.longitude,
+                        position.coords.accuracy
+                    );
+                },
+                function (error) {
+                    if (error.code === error.PERMISSION_DENIED) {
+                        navigationDistance.textContent =
+                            "Location permission was denied.";
+                    } else if (error.code === error.POSITION_UNAVAILABLE) {
+                        navigationDistance.textContent =
+                            "Your current location is unavailable.";
+                    } else if (error.code === error.TIMEOUT) {
+                        navigationDistance.textContent =
+                            "Waiting for GPS signal...";
+                    } else {
+                        navigationDistance.textContent =
+                            "Unable to retrieve your location.";
+                    }
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 1000
+                }
+            );
+        }
+
+        // START NAVIGATION TO THE SELECTED LOCATION
+        function startNavigation(locationId) {
+            const destination = locations.find(function (loc) {
+                return String(loc.id) === String(locationId);
+            });
+
+            if (!destination) {
+                return;
+            }
+
+            navigationDestination = destination;
+            destinationName.textContent = destination.name;
+            navigationDistance.textContent = "Getting your location...";
+            compassStatus.textContent = "Starting phone compass...";
+            navigationPanel.hidden = false;
+
+            // Rebuild markers so only the selected destination is highlighted.
+            showLocations(activeCategory, activeUseSearch);
+
+            if (currentUserPosition) {
+                showUserDirectionArrow(
+                    currentUserPosition.latitude,
+                    currentUserPosition.longitude
+                );
+                map.setView([
+                    currentUserPosition.latitude,
+                    currentUserPosition.longitude
+                ], 18);
+            }
+
+            // These are called directly from the user's Go button click.
+            startPhoneCompass();
+            startGPSTracking();
+            updateNavigationDistance();
+        }
+
+        // STOP NAVIGATION AND GPS UPDATES
+        function endNavigation() {
+            navigationDestination = null;
+
+            if (gpsWatchId !== null) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+                gpsWatchId = null;
+            }
+
+            if (userArrowMarker) {
+                map.removeLayer(userArrowMarker);
+                userArrowMarker = null;
+            }
+
+            if (compassListening) {
+                window.removeEventListener(
+                    "deviceorientation",
+                    handleDeviceOrientation,
+                    true
+                );
+                compassListening = false;
+            }
+
+            if (currentUserPosition) {
+                showNormalUserMarker(
+                    currentUserPosition.latitude,
+                    currentUserPosition.longitude
+                );
+            }
+
+            navigationPanel.hidden = true;
+            showLocations(activeCategory, activeUseSearch);
+        }
+
+        endNavigationButton.addEventListener("click", endNavigation);
+
+        // DISPLAY LOCATIONS BASED ON THE SELECTED CATEGORY OR SEARCH
         function showLocations(selectedCategory, useSearch) {
-           // Remove existing markers
-           markerLayer.clearLayers();
-            // Start from search results
+            activeCategory = selectedCategory;
+            activeUseSearch = useSearch;
+
+            markerLayer.clearLayers();
+
             const baseLocations = (useSearch && isSearching)
-                ? locations.filter(function(loc) {
+                ? locations.filter(function (loc) {
                     return searchIds.includes(loc.id);
                 })
                 : locations;
 
-           // Filter locations
-           const filteredLocations = selectedCategory === "All"
-             ? baseLocations
-             : baseLocations.filter(function(loc) {
-               return loc.category === selectedCategory;
-             });
-           // Display filtered markers
-           filteredLocations.forEach(function(loc) {
-              const marker = L.marker([
-                 loc.latitude,
-                 loc.longitude
-              ]).addTo(markerLayer);
+            const filteredLocations = selectedCategory === "All"
+                ? baseLocations.slice()
+                : baseLocations.filter(function (loc) {
+                    return loc.category === selectedCategory;
+                });
 
-           // Display location information when marker is clicked
-           marker.bindPopup(`
-              <h3>${loc.name}</h3>
-               <p>
-                  <b>Category:</b> ${loc.category}
-               </p>
-               <p>
-                  ${loc.description || ""}
-               </p>
-           `);
+            // Keep the destination visible during navigation, even if the user
+            // changes the category filter.
+            if (navigationDestination) {
+                const destinationAlreadyShown = filteredLocations.some(function (loc) {
+                    return String(loc.id) === String(navigationDestination.id);
+                });
 
-           // Open marker selected from search results
-           if (useSearch && selectedLocation && loc.id === selectedLocation.id) {
-              map.setView(marker.getLatLng(), 19);
-              marker.openPopup();
+                if (!destinationAlreadyShown) {
+                    filteredLocations.push(navigationDestination);
+                }
             }
+
+            filteredLocations.forEach(function (loc) {
+                const marker = L.marker([
+                    loc.latitude,
+                    loc.longitude
+                ]);
+
+                // Highlight only the destination currently being navigated to.
+                marker.on("add", function () {
+                    if (
+                        navigationDestination &&
+                        String(loc.id) === String(navigationDestination.id)
+                    ) {
+                        const markerElement = marker.getElement();
+                        if (markerElement) {
+                            markerElement.classList.add("destination-highlight");
+                        }
+                    }
+                });
+
+                marker.addTo(markerLayer);
+
+                // Location details and Go button.
+                marker.bindPopup(`
+                    <h3>${loc.name}</h3>
+                    <p><b>Category:</b> ${loc.category}</p>
+                    <p>${loc.description || ""}</p>
+                    <button type="button"
+                            class="go-button"
+                            data-location-id="${loc.id}">
+                        Go
+                    </button>
+                `);
+
+                // Open marker selected from search results.
+                if (
+                    useSearch &&
+                    selectedLocation &&
+                    String(loc.id) === String(selectedLocation.id)
+                ) {
+                    map.setView(marker.getLatLng(), 19);
+                    marker.openPopup();
+                }
             });
         }
 
+        // CONNECT THE GO BUTTON INSIDE EACH MAP POPUP
+        map.on("popupopen", function (event) {
+            const popupElement = event.popup.getElement();
+            const goButton = popupElement.querySelector(".go-button");
 
-// GET CATEGORY FILTER BUTTONS
-
-const filterButtons = document.querySelectorAll(".filter-chip");
-
-// Clear the search box, the result list, and the ?q= in the address bar
-function clearSearch() {
-    document.querySelector(".search input").value = "";
-    document.querySelector(".search-results").innerHTML = "";
-    document.querySelector(".results").classList.remove("has-query");
-    history.replaceState(null, "", window.location.pathname);
-}
-
-// WHEN A CATEGORY BUTTON IS CLICKED
-
-filterButtons.forEach(function(button) {
-
-    button.addEventListener("click", function() {
-
-        const selectedCategory = this.dataset.category;
-
-        showLocations(selectedCategory,false);
-        clearSearch();
-
-        // Remove active style from all buttons
-        filterButtons.forEach(function(btn) {
-            btn.classList.remove("active");
+            if (goButton) {
+                goButton.addEventListener("click", function () {
+                    startNavigation(this.dataset.locationId);
+                });
+            }
         });
 
+        // GET CATEGORY FILTER BUTTONS
+        const filterButtons = document.querySelectorAll(".filter-chip");
 
-        // Highlight selected button
-        this.classList.add("active");
+        // CLEAR THE SEARCH BOX, RESULTS AND SEARCH QUERY
+        function clearSearch() {
+            document.querySelector(".search input").value = "";
+            document.querySelector(".search-results").innerHTML = "";
+            document.querySelector(".results").classList.remove("has-query");
+            history.replaceState(null, "", window.location.pathname);
+        }
 
-    });
+        // WHEN A CATEGORY BUTTON IS CLICKED
+        filterButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                const selectedCategory = this.dataset.category;
 
-});
+                showLocations(selectedCategory, false);
+                clearSearch();
 
+                filterButtons.forEach(function (btn) {
+                    btn.classList.remove("active");
+                });
 
-// DISPLAY ALL LOCATIONS WHEN PAGE LOADS
+                this.classList.add("active");
+            });
+        });
 
-showLocations("All",true);
+        // SET FACULTY AS THE DEFAULT CATEGORY
+        const initialCategory = isSearching ? "All" : "Faculty";
+
+        // Remove active style from every category button
+        filterButtons.forEach(function (button) {
+            button.classList.remove("active");
+        });
+
+        // Highlight the default category button
+        filterButtons.forEach(function (button) {
+            if (button.dataset.category === initialCategory) {
+                button.classList.add("active");
+            }
+        });
+
+        // Display locations from the selected category
+        showLocations(initialCategory, isSearching);
 
         // FIX MAP DISPLAY SIZE
-        setTimeout(function() {
+        setTimeout(function () {
             map.invalidateSize();
         }, 200);
     </script>
