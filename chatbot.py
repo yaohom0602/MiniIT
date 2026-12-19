@@ -3,10 +3,7 @@ import re
 import secrets
 
 from dotenv import load_dotenv
-from flask import (
-    Blueprint, render_template, flash,
-    redirect, url_for, request, make_response
-)
+from flask import (Blueprint, flash,redirect, url_for, request, make_response)
 from openai import OpenAI, RateLimitError
 
 from admin import validate_csrf_token
