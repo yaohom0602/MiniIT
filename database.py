@@ -584,3 +584,34 @@ def get_chat_messages(chat_id, limit=20):
 
     conn.close()
     return [dict(row) for row in rows]
+
+def count_user_messages_last_minute(chat_id):
+    conn = get_connection()
+    count = conn.execute("""
+        SELECT COUNT(*) FROM chat_messages
+        WHERE chat_id = ? AND role = 'user'
+        AND created_at >= datetime('now', '-1 minute')
+    """, (chat_id,)).fetchone()[0]
+    conn.close()
+    return count
+
+
+def count_user_messages_today():
+    conn = get_connection()
+    count = conn.execute("""
+        SELECT COUNT(*) FROM chat_messages
+        WHERE role = 'user' AND created_at >= date('now')
+    """).fetchone()[0]
+    conn.close()
+    return count
+
+
+def clear_chat(chat_id):
+    # Hidden instead of deleted, so clearing can't be used to dodge the limits
+    conn = get_connection()
+    conn.execute(
+        "UPDATE chat_messages SET cleared = 1 WHERE chat_id = ?",
+        (chat_id,)
+    )
+    conn.commit()
+    conn.close()
