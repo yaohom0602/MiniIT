@@ -585,6 +585,7 @@ def get_chat_messages(chat_id, limit=20):
     conn.close()
     return [dict(row) for row in rows]
 
+
 def count_user_messages_last_minute(chat_id):
     conn = get_connection()
     count = conn.execute("""
