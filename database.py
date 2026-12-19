@@ -113,7 +113,7 @@ def create_table():
         )
     """)
 
-    # Table for locations added by the admin
+    #Category
     conn.execute("""
         CREATE TABLE IF NOT EXISTS categories (
 
@@ -122,7 +122,7 @@ def create_table():
             svglink TEXT DEFAULT ''
         )   
     """)
-
+    #Location
     conn.execute("""
         CREATE TABLE IF NOT EXISTS locations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -163,6 +163,7 @@ def create_table():
         VALUES (?, ?, ?)
     """, PREDEFINED_MARKERS)
 
+    #Feedback
     conn.execute("""
         CREATE TABLE IF NOT EXISTS feedback (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -173,6 +174,18 @@ def create_table():
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (location_id) REFERENCES locations(id)
                 ON DELETE SET NULL
+        )
+    """)
+
+    #Ai chatbot
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS chat_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            chat_id TEXT NOT NULL,
+            role TEXT NOT NULL,
+            content TEXT NOT NULL,
+            cleared INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
     """)
     conn.commit()
@@ -531,3 +544,43 @@ def get_dashboard_stats():
 
     conn.close()
     return stats
+
+def get_locations_for_ai():
+    conn = get_connection()
+
+    rows = conn.execute("""
+        SELECT locations.room_code,
+               COALESCE(categories.category_name, 'Uncategorized') AS category,
+               locations.description
+        FROM locations
+        LEFT JOIN categories ON locations.category_id = categories.id
+        ORDER BY locations.room_code
+    """).fetchall()
+
+    conn.close()
+    return [dict(row) for row in rows]
+
+def add_chat_message(chat_id, role, content):
+    conn = get_connection()
+    conn.execute(
+        "INSERT INTO chat_messages (chat_id, role, content) VALUES (?, ?, ?)",
+        (chat_id, role, content)
+    )
+    conn.commit()
+    conn.close()
+
+
+def get_chat_messages(chat_id, limit=20):
+    conn = get_connection()
+
+    rows = conn.execute("""
+        SELECT role, content FROM (
+            SELECT id, role, content FROM chat_messages
+            WHERE chat_id = ? AND cleared = 0
+            ORDER BY id DESC LIMIT ?
+        )
+        ORDER BY id ASC
+    """, (chat_id, limit)).fetchall()
+
+    conn.close()
+    return [dict(row) for row in rows]
