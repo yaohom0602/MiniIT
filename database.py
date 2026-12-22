@@ -1,4 +1,6 @@
+
 import sqlite3
+import json
 
 
 # Connect to the database
@@ -116,12 +118,12 @@ def create_table():
     #Category
     conn.execute("""
         CREATE TABLE IF NOT EXISTS categories (
-
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             category_name TEXT NOT NULL UNIQUE,
             svglink TEXT DEFAULT ''
-        )   
+        )
     """)
+
     #Location
     conn.execute("""
         CREATE TABLE IF NOT EXISTS locations (
@@ -135,10 +137,7 @@ def create_table():
     """)
 
     # Check whether marker_id already exists
-    columns = conn.execute("""
-        PRAGMA table_info(locations)
-    """).fetchall()
-
+    columns = conn.execute("PRAGMA table_info(locations)").fetchall()
     column_names = [column["name"] for column in columns]
 
     # Add marker_id to an existing locations table
@@ -156,7 +155,7 @@ def create_table():
         WHERE marker_id IS NOT NULL
     """)
 
-    # Insert the 26 predefined markers
+    # Insert the predefined markers
     conn.executemany("""
         INSERT OR IGNORE INTO marker_positions
         (id, latitude, longitude)
@@ -177,6 +176,16 @@ def create_table():
         )
     """)
 
+    # Walking paths drawn by the project owner
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS walking_paths (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            path_name TEXT NOT NULL,
+            coordinates TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
     #Ai chatbot
     conn.execute("""
         CREATE TABLE IF NOT EXISTS chat_messages (
@@ -188,8 +197,56 @@ def create_table():
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
     """)
+
     conn.commit()
     conn.close()
+
+
+# Save a walking path
+def add_walking_path(path_name, coordinates):
+    conn = get_connection()
+    try:
+        conn.execute(
+            "INSERT INTO walking_paths (path_name, coordinates) VALUES (?, ?)",
+            (path_name, json.dumps(coordinates))
+        )
+        conn.commit()
+        return True
+    except sqlite3.Error as error:
+        print("Error saving walking path:", error)
+        return False
+    finally:
+        conn.close()
+
+
+# View all saved walking paths
+def view_walking_paths():
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT id, path_name, coordinates FROM walking_paths ORDER BY id"
+        ).fetchall()
+        paths = []
+        for row in rows:
+            item = dict(row)
+            item["coordinates"] = json.loads(item["coordinates"])
+            paths.append(item)
+        return paths
+    finally:
+        conn.close()
+
+
+# Delete a walking path
+def delete_walking_path(path_id):
+    conn = get_connection()
+    try:
+        cursor = conn.execute(
+            "DELETE FROM walking_paths WHERE id = ?", (path_id,)
+        )
+        conn.commit()
+        return cursor.rowcount > 0
+    finally:
+        conn.close()
 
 
 # Add a new location
@@ -247,19 +304,14 @@ def view_available_markers():
         SELECT marker_positions.id,
                marker_positions.latitude,
                marker_positions.longitude
-
         FROM marker_positions
-
         LEFT JOIN locations
         ON marker_positions.id = locations.marker_id
-
         WHERE locations.id IS NULL
-
         ORDER BY marker_positions.id
     """).fetchall()
 
     conn.close()
-
     return [dict(marker) for marker in markers]
 
 
@@ -276,20 +328,15 @@ def view_saved_locations():
                locations.marker_id,
                marker_positions.latitude,
                marker_positions.longitude
-
         FROM locations
-
         INNER JOIN marker_positions
         ON locations.marker_id = marker_positions.id
-
         LEFT JOIN categories
         ON locations.category_id = categories.id
-        
         ORDER BY locations.room_code
     """).fetchall()
 
     conn.close()
-
     return [dict(location) for location in locations]
 
 
@@ -303,29 +350,25 @@ def delete_location(location_id):
     """, (location_id,))
 
     conn.commit()
-
     deleted = cursor.rowcount > 0
-
     conn.close()
 
     return deleted
 
-def update_location(location_id,room_code,category_id,description):
+
+def update_location(location_id, room_code, category_id, description):
     conn = get_connection()
 
     try:
         cursor = conn.execute("""
             UPDATE locations
-
             SET room_code = ?,
-                category_id =?,
+                category_id = ?,
                 description = ?
-
             WHERE id = ?
-        """,(room_code,category_id,description,location_id))
+        """, (room_code, category_id, description, location_id))
 
         conn.commit()
-
         return cursor.rowcount > 0
 
     except sqlite3.IntegrityError:
@@ -334,25 +377,26 @@ def update_location(location_id,room_code,category_id,description):
     finally:
         conn.close()
 
-#Category CRUD
 
-def add_category (category_name,svglink):
+# Category CRUD
+
+def add_category(category_name, svglink):
     conn = get_connection()
 
     try:
         conn.execute("""
-            INSERT INTO CATEGORIES (category_name,svglink)
-            VALUES (?,?)
-        """,(category_name,svglink,))
+            INSERT INTO CATEGORIES (category_name, svglink)
+            VALUES (?, ?)
+        """, (category_name, svglink))
 
         conn.commit()
         return True
     except sqlite3.IntegrityError:
         print("Category already exists")
         return False
-
     finally:
         conn.close()
+
 
 def view_categories():
     conn = get_connection()
@@ -364,24 +408,21 @@ def view_categories():
 
     conn.close()
     return categories
-    
 
-def update_category (category_id,category_name,svglink):
+
+def update_category(category_id, category_name, svglink):
     conn = get_connection()
 
     try:
         cursor = conn.execute("""
             UPDATE categories
-
             SET category_name = ?,
                 svglink = ?
-
-            WHERE id =?
-        """,(category_name.strip(),svglink.strip(),category_id))
+            WHERE id = ?
+        """, (category_name.strip(), svglink.strip(), category_id))
 
         conn.commit()
-        updated = cursor.rowcount > 0
-        return updated
+        return cursor.rowcount > 0
 
     except sqlite3.IntegrityError:
         print("Category name already exists")
@@ -390,13 +431,14 @@ def update_category (category_id,category_name,svglink):
     finally:
         conn.close()
 
+
 def delete_category(category_id):
     conn = get_connection()
 
-    cursor =conn.execute("""
-        DELETE from categories
-        WHERE ID = ?
-    """,(category_id,))
+    cursor = conn.execute("""
+        DELETE FROM categories
+        WHERE id = ?
+    """, (category_id,))
 
     conn.commit()
     deleted = cursor.rowcount > 0
@@ -404,37 +446,42 @@ def delete_category(category_id):
 
     return deleted
 
+
 def view_categories_with_locations():
     conn = get_connection()
+
     categories = conn.execute(
         "SELECT * FROM categories ORDER BY category_name"
     ).fetchall()
 
     result = []
-    for c in categories:
+    for category in categories:
         locations = conn.execute("""
             SELECT * FROM locations
             WHERE category_id = ?
             ORDER BY room_code
-        """,(c["id"],)).fetchall()
+        """, (category["id"],)).fetchall()
 
         result.append({
-            "id" : c["id"],
-            "category_name" :c["category_name"],
-            "svglink": c["svglink"],
-            "locations" : locations,
+            "id": category["id"],
+            "category_name": category["category_name"],
+            "svglink": category["svglink"],
+            "locations": locations,
         })
 
     conn.close()
     return result
 
+
 def search_locations(query):
     conn = get_connection()
 
-    cleaned =(query.replace(" ","")
-                   .replace("\\","\\\\")
-                   .replace("%","\\%")
-                   .replace("_","\\_"))
+    cleaned = (
+        query.replace(" ", "")
+        .replace("\\", "\\\\")
+        .replace("%", "\\%")
+        .replace("_", "\\_")
+    )
 
     contains = f"%{cleaned}%"
     starts_with = f"{cleaned}%"
@@ -444,39 +491,42 @@ def search_locations(query):
                locations.room_code AS name,
                locations.description,
                COALESCE(categories.category_name, 'Uncategorized') AS category
-            
         FROM locations
-
         LEFT JOIN categories
         ON locations.category_id = categories.id
-
         WHERE locations.marker_id IS NOT NULL
-        AND(
-            REPLACE(locations.room_code,' ','')LIKE ? ESCAPE '\\'
+        AND (
+            REPLACE(locations.room_code, ' ', '') LIKE ? ESCAPE '\\'
             OR categories.category_name LIKE ? ESCAPE '\\'
             OR locations.description LIKE ? ESCAPE '\\'
         )
-
         ORDER BY
-            CASE WHEN REPLACE(locations.room_code,' ','')LIKE ? ESCAPE '\\'
+            CASE WHEN REPLACE(locations.room_code, ' ', '') LIKE ? ESCAPE '\\'
                 THEN 0 ELSE 1 END,
-            locations.room_code 
-    """,(contains,contains,contains,starts_with)).fetchall()
+            locations.room_code
+    """, (contains, contains, contains, starts_with)).fetchall()
 
     conn.close()
-
     return [dict(row) for row in results]
 
-FEEDBACK_TYPES = ["Wrong location info", "Website bug / problem", "Suggestion", "Other"]
 
-def add_feedback(feedback_type,location_id,message):
+FEEDBACK_TYPES = [
+    "Wrong location info",
+    "Website bug / problem",
+    "Suggestion",
+    "Other"
+]
+
+
+def add_feedback(feedback_type, location_id, message):
     conn = get_connection()
 
     if location_id is not None:
-        #Check if the locations exists in the database
+        # Check if the location exists in the database
         found = conn.execute(
             "SELECT id FROM locations WHERE id = ?", (location_id,)
         ).fetchone()
+
         if found is None:
             location_id = None
 
@@ -487,6 +537,7 @@ def add_feedback(feedback_type,location_id,message):
 
     conn.commit()
     conn.close()
+
 
 def view_feedback(status="all"):
     conn = get_connection()
@@ -509,6 +560,7 @@ def view_feedback(status="all"):
     conn.close()
     return rows
 
+
 def set_feedback_status(feedback_id, status):
     conn = get_connection()
     conn.execute(
@@ -518,20 +570,24 @@ def set_feedback_status(feedback_id, status):
     conn.commit()
     conn.close()
 
+
 def delete_feedback(feedback_id):
     conn = get_connection()
     conn.execute("DELETE FROM feedback WHERE id = ?", (feedback_id,))
     conn.commit()
     conn.close()
 
+
 def get_dashboard_stats():
     conn = get_connection()
 
     stats = {
         "locations": conn.execute(
-            "SELECT COUNT(*) FROM locations").fetchone()[0],
+            "SELECT COUNT(*) FROM locations"
+        ).fetchone()[0],
         "categories": conn.execute(
-            "SELECT COUNT(*) FROM categories").fetchone()[0],
+            "SELECT COUNT(*) FROM categories"
+        ).fetchone()[0],
         "free_markers": conn.execute("""
             SELECT COUNT(*) FROM marker_positions
             WHERE id NOT IN (
@@ -539,11 +595,13 @@ def get_dashboard_stats():
             )
         """).fetchone()[0],
         "new_feedback": conn.execute(
-            "SELECT COUNT(*) FROM feedback WHERE status = 'new'").fetchone()[0],
+            "SELECT COUNT(*) FROM feedback WHERE status = 'new'"
+        ).fetchone()[0],
     }
 
     conn.close()
     return stats
+
 
 def get_locations_for_ai():
     conn = get_connection()
@@ -559,6 +617,7 @@ def get_locations_for_ai():
 
     conn.close()
     return [dict(row) for row in rows]
+
 
 def add_chat_message(chat_id, role, content):
     conn = get_connection()
@@ -588,21 +647,25 @@ def get_chat_messages(chat_id, limit=20):
 
 def count_user_messages_last_minute(chat_id):
     conn = get_connection()
+
     count = conn.execute("""
         SELECT COUNT(*) FROM chat_messages
         WHERE chat_id = ? AND role = 'user'
         AND created_at >= datetime('now', '-1 minute')
     """, (chat_id,)).fetchone()[0]
+
     conn.close()
     return count
 
 
 def count_user_messages_today():
     conn = get_connection()
+
     count = conn.execute("""
         SELECT COUNT(*) FROM chat_messages
         WHERE role = 'user' AND created_at >= date('now')
     """).fetchone()[0]
+
     conn.close()
     return count
 
@@ -616,3 +679,502 @@ def clear_chat(chat_id):
     )
     conn.commit()
     conn.close()
+
+# --------------------------------------------------
+# WALKING NAVIGATION NETWORK
+# --------------------------------------------------
+
+import math
+import heapq
+
+WALKING_PATH_GAP_METRES = 3.0
+WALKING_ROUTE_SNAP_LIMIT_METRES = 120.0
+_WALKING_GRAPH_CACHE_KEY = None
+_WALKING_GRAPH_CACHE = None
+_WALKING_EARTH_RADIUS = 6371000.0
+_WALKING_ORIGIN_LAT = 2.9278
+
+
+def _walking_to_xy(latitude, longitude):
+    x = math.radians(longitude) * _WALKING_EARTH_RADIUS * math.cos(
+        math.radians(_WALKING_ORIGIN_LAT)
+    )
+    y = math.radians(latitude) * _WALKING_EARTH_RADIUS
+    return (x, y)
+
+
+def _walking_to_latlng(x, y):
+    latitude = math.degrees(y / _WALKING_EARTH_RADIUS)
+    longitude = math.degrees(
+        x / (_WALKING_EARTH_RADIUS * math.cos(math.radians(_WALKING_ORIGIN_LAT)))
+    )
+    return [latitude, longitude]
+
+
+def _walking_node_id(point):
+    return (round(point[0] * 10), round(point[1] * 10))
+
+
+def _walking_distance_xy(first, second):
+    return math.hypot(second[0] - first[0], second[1] - first[1])
+
+
+def _walking_project_point(point, start, end):
+    dx = end[0] - start[0]
+    dy = end[1] - start[1]
+    length_squared = dx * dx + dy * dy
+
+    if length_squared == 0:
+        return (start[0], start[1]), 0.0
+
+    t = ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / length_squared
+    t = max(0.0, min(1.0, t))
+    projected = (start[0] + t * dx, start[1] + t * dy)
+
+    return projected, t
+
+
+def _walking_segment_intersection(first_start, first_end, second_start, second_end):
+    rx = first_end[0] - first_start[0]
+    ry = first_end[1] - first_start[1]
+    sx = second_end[0] - second_start[0]
+    sy = second_end[1] - second_start[1]
+
+    denominator = rx * sy - ry * sx
+
+    if abs(denominator) < 1e-10:
+        return None
+
+    qpx = second_start[0] - first_start[0]
+    qpy = second_start[1] - first_start[1]
+
+    t = (qpx * sy - qpy * sx) / denominator
+    u = (qpx * ry - qpy * rx) / denominator
+
+    if -1e-9 <= t <= 1 + 1e-9 and -1e-9 <= u <= 1 + 1e-9:
+        t = max(0.0, min(1.0, t))
+        u = max(0.0, min(1.0, u))
+        point = (first_start[0] + t * rx, first_start[1] + t * ry)
+        return t, u, point
+
+    return None
+
+
+def _walking_add_split(segment, t, point):
+    if not any(abs(existing_t - t) < 1e-8 for existing_t, _ in segment['splits']):
+        segment['splits'].append((t, point))
+
+
+def _walking_add_graph_edge(graph, positions, first, second, distance):
+    first_id = _walking_node_id(first)
+    second_id = _walking_node_id(second)
+
+    if first_id == second_id:
+        positions.setdefault(first_id, first)
+        return first_id, second_id
+
+    positions.setdefault(first_id, first)
+    positions.setdefault(second_id, second)
+
+    graph.setdefault(first_id, {})
+    graph.setdefault(second_id, {})
+
+    graph[first_id][second_id] = min(
+        graph[first_id].get(second_id, float('inf')), distance
+    )
+    graph[second_id][first_id] = min(
+        graph[second_id].get(first_id, float('inf')), distance
+    )
+
+    return first_id, second_id
+
+
+def _build_walking_graph():
+    global _WALKING_GRAPH_CACHE_KEY, _WALKING_GRAPH_CACHE
+
+    paths = view_walking_paths()
+
+    cache_key = tuple(
+        (path['id'], json.dumps(path['coordinates'], separators=(',', ':')))
+        for path in paths
+    )
+
+    if cache_key == _WALKING_GRAPH_CACHE_KEY and _WALKING_GRAPH_CACHE is not None:
+        return _WALKING_GRAPH_CACHE
+
+    segments = []
+    path_endpoints = []
+
+    for path_index, path in enumerate(paths):
+        coordinates = path.get('coordinates') or []
+        clean = []
+
+        for coordinate in coordinates:
+            if isinstance(coordinate, (list, tuple)) and len(coordinate) == 2:
+                try:
+                    latitude = float(coordinate[0])
+                    longitude = float(coordinate[1])
+
+                    if -90 <= latitude <= 90 and -180 <= longitude <= 180:
+                        clean.append(_walking_to_xy(latitude, longitude))
+
+                except (TypeError, ValueError):
+                    continue
+
+        if len(clean) < 2:
+            continue
+
+        path_endpoints.append((path_index, clean[0]))
+        path_endpoints.append((path_index, clean[-1]))
+
+        for point_index in range(len(clean) - 1):
+            start = clean[point_index]
+            end = clean[point_index + 1]
+
+            if _walking_distance_xy(start, end) < 0.05:
+                continue
+
+            segments.append({
+                'path_index': path_index,
+                'start': start,
+                'end': end,
+                'splits': [(0.0, start), (1.0, end)]
+            })
+
+    if not segments:
+        return None
+
+    # Detect intersections between different drawn paths.
+    for first_index in range(len(segments)):
+        first = segments[first_index]
+
+        first_min_x = min(first['start'][0], first['end'][0])
+        first_max_x = max(first['start'][0], first['end'][0])
+        first_min_y = min(first['start'][1], first['end'][1])
+        first_max_y = max(first['start'][1], first['end'][1])
+
+        for second_index in range(first_index + 1, len(segments)):
+            second = segments[second_index]
+
+            if first['path_index'] == second['path_index']:
+                continue
+
+            if first_max_x < min(second['start'][0], second['end'][0]) - 0.01:
+                continue
+
+            if min(first['start'][0], first['end'][0]) > max(second['start'][0], second['end'][0]) + 0.01:
+                continue
+
+            if first_max_y < min(second['start'][1], second['end'][1]) - 0.01:
+                continue
+
+            if min(first['start'][1], first['end'][1]) > max(second['start'][1], second['end'][1]) + 0.01:
+                continue
+
+            intersection = _walking_segment_intersection(
+                first['start'], first['end'],
+                second['start'], second['end']
+            )
+
+            if intersection:
+                first_t, second_t, point = intersection
+                _walking_add_split(first, first_t, point)
+                _walking_add_split(second, second_t, point)
+
+    # Connect endpoints that are within 3 metres of another path.
+    gap_connections = []
+
+    for endpoint_path_index, endpoint in path_endpoints:
+        best = None
+
+        for segment in segments:
+            if segment['path_index'] == endpoint_path_index:
+                continue
+
+            projected, t = _walking_project_point(
+                endpoint, segment['start'], segment['end']
+            )
+
+            distance = _walking_distance_xy(endpoint, projected)
+
+            if distance <= WALKING_PATH_GAP_METRES:
+                if best is None or distance < best[0]:
+                    best = (distance, segment, t, projected)
+
+        if best:
+            distance, target_segment, target_t, projected = best
+            _walking_add_split(target_segment, target_t, projected)
+            gap_connections.append((endpoint, projected, distance))
+
+    graph = {}
+    positions = {}
+    edge_records = []
+
+    for segment in segments:
+        split_points = sorted(segment['splits'], key=lambda item: item[0])
+        compact = []
+
+        for _, point in split_points:
+            if not compact or _walking_distance_xy(compact[-1], point) > 0.01:
+                compact.append(point)
+
+        for point_index in range(len(compact) - 1):
+            first = compact[point_index]
+            second = compact[point_index + 1]
+            distance = _walking_distance_xy(first, second)
+
+            if distance <= 0.01:
+                continue
+
+            first_id, second_id = _walking_add_graph_edge(
+                graph, positions, first, second, distance
+            )
+
+            edge_records.append({
+                'first_id': first_id,
+                'second_id': second_id,
+                'first': first,
+                'second': second,
+                'distance': distance
+            })
+
+    for first, second, distance in gap_connections:
+        _walking_add_graph_edge(graph, positions, first, second, distance)
+
+    unique_edges = {}
+
+    for record in edge_records:
+        key = tuple(sorted((record['first_id'], record['second_id'])))
+
+        if key not in unique_edges:
+            unique_edges[key] = record
+
+    result = {
+        'graph': graph,
+        'positions': positions,
+        'edges': list(unique_edges.values())
+    }
+
+    _WALKING_GRAPH_CACHE_KEY = cache_key
+    _WALKING_GRAPH_CACHE = result
+
+    return result
+
+
+def _walking_nearest_edge(point, edges):
+    best = None
+
+    for edge in edges:
+        projected, t = _walking_project_point(
+            point, edge['first'], edge['second']
+        )
+
+        distance = _walking_distance_xy(point, projected)
+
+        if best is None or distance < best['distance']:
+            best = {
+                'distance': distance,
+                'point': projected,
+                't': t,
+                'edge': edge
+            }
+
+    return best
+
+
+def _walking_dijkstra(graph, start_node, end_node):
+    distances = {start_node: 0.0}
+    previous = {}
+    queue = [(0.0, 0, start_node)]
+    sequence = 0
+
+    while queue:
+        current_distance, _, current_node = heapq.heappop(queue)
+
+        if current_distance != distances.get(current_node):
+            continue
+
+        if current_node == end_node:
+            break
+
+        for neighbour, edge_distance in graph.get(current_node, {}).items():
+            new_distance = current_distance + edge_distance
+
+            if new_distance < distances.get(neighbour, float('inf')):
+                distances[neighbour] = new_distance
+                previous[neighbour] = current_node
+                sequence += 1
+                heapq.heappush(queue, (new_distance, sequence, neighbour))
+
+    if end_node not in distances:
+        return None, None
+
+    route = [end_node]
+
+    while route[-1] != start_node:
+        route.append(previous[route[-1]])
+
+    route.reverse()
+
+    return route, distances[end_node]
+
+
+def calculate_walking_route(start_latitude, start_longitude, destination_latitude, destination_longitude):
+    try:
+        start_latitude = float(start_latitude)
+        start_longitude = float(start_longitude)
+        destination_latitude = float(destination_latitude)
+        destination_longitude = float(destination_longitude)
+
+    except (TypeError, ValueError):
+        return {
+            'ok': False,
+            'error': 'Invalid start or destination coordinates.'
+        }
+
+    if not all([
+        -90 <= start_latitude <= 90,
+        -180 <= start_longitude <= 180,
+        -90 <= destination_latitude <= 90,
+        -180 <= destination_longitude <= 180
+    ]):
+        return {
+            'ok': False,
+            'error': 'Coordinates are outside valid ranges.'
+        }
+
+    network = _build_walking_graph()
+
+    if not network:
+        return {
+            'ok': False,
+            'error': 'No walking paths have been saved yet.'
+        }
+
+    graph = {
+        node: dict(neighbours)
+        for node, neighbours in network['graph'].items()
+    }
+
+    positions = dict(network['positions'])
+    edges = network['edges']
+
+    start_xy = _walking_to_xy(start_latitude, start_longitude)
+    destination_xy = _walking_to_xy(
+        destination_latitude, destination_longitude
+    )
+
+    start_snap = _walking_nearest_edge(start_xy, edges)
+    destination_snap = _walking_nearest_edge(destination_xy, edges)
+
+    if not start_snap or start_snap['distance'] > WALKING_ROUTE_SNAP_LIMIT_METRES:
+        return {
+            'ok': False,
+            'error': 'Your GPS location is too far from the saved walking paths.'
+        }
+
+    if not destination_snap or destination_snap['distance'] > WALKING_ROUTE_SNAP_LIMIT_METRES:
+        return {
+            'ok': False,
+            'error': 'The destination is too far from the saved walking paths. The path may need to reach its entrance.'
+        }
+
+    start_node = ('route_start',)
+    end_node = ('route_end',)
+
+    start_snap_point = start_snap['point']
+    end_snap_point = destination_snap['point']
+
+    positions[start_node] = start_snap_point
+    positions[end_node] = end_snap_point
+
+    graph[start_node] = {}
+    graph[end_node] = {}
+
+    def connect_snap(snap, virtual_node):
+        edge = snap['edge']
+        t = snap['t']
+
+        first_id = edge['first_id']
+        second_id = edge['second_id']
+
+        first_distance = edge['distance'] * t
+        second_distance = edge['distance'] * (1.0 - t)
+
+        graph[virtual_node][first_id] = min(
+            graph[virtual_node].get(first_id, float('inf')),
+            first_distance
+        )
+
+        graph[first_id][virtual_node] = min(
+            graph[first_id].get(virtual_node, float('inf')),
+            first_distance
+        )
+
+        graph[virtual_node][second_id] = min(
+            graph[virtual_node].get(second_id, float('inf')),
+            second_distance
+        )
+
+        graph[second_id][virtual_node] = min(
+            graph[second_id].get(virtual_node, float('inf')),
+            second_distance
+        )
+
+    connect_snap(start_snap, start_node)
+    connect_snap(destination_snap, end_node)
+
+    # Allow a direct route if both points are on the same path segment.
+    start_edge = start_snap['edge']
+    end_edge = destination_snap['edge']
+
+    same_edge = (
+        {start_edge['first_id'], start_edge['second_id']}
+        == {end_edge['first_id'], end_edge['second_id']}
+    )
+
+    if same_edge:
+        direct_distance = (
+            abs(start_snap['t'] - destination_snap['t'])
+            * start_edge['distance']
+        )
+
+        graph[start_node][end_node] = direct_distance
+        graph[end_node][start_node] = direct_distance
+
+    route_nodes, network_distance = _walking_dijkstra(
+        graph, start_node, end_node
+    )
+
+    if route_nodes is None:
+        return {
+            'ok': False,
+            'error': 'No connected walking route was found. Check for gaps or disconnected paths.'
+        }
+
+    route_xy = [start_xy, start_snap_point]
+    route_xy.extend(positions[node] for node in route_nodes)
+    route_xy.extend([end_snap_point, destination_xy])
+
+    coordinates = []
+
+    for point in route_xy:
+        latlng = _walking_to_latlng(point[0], point[1])
+
+        if not coordinates or _walking_distance_xy(
+            _walking_to_xy(coordinates[-1][0], coordinates[-1][1]),
+            point
+        ) > 0.05:
+            coordinates.append(latlng)
+
+    total_distance = (
+        start_snap['distance']
+        + network_distance
+        + destination_snap['distance']
+    )
+
+    return {
+        'ok': True,
+        'coordinates': coordinates,
+        'distance': round(total_distance, 1)
+    }

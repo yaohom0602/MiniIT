@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draw MMU Walking Paths</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #172033; }
+    header { padding: 14px 18px; background: #142b4a; color: white; }
+    header h1 { margin: 0 0 5px; font-size: 20px; }
+    header p { margin: 0; font-size: 13px; }
+    .layout { display: grid; grid-template-columns: 320px 1fr; height: calc(100vh - 68px); }
+    aside { padding: 16px; overflow-y: auto; border-right: 1px solid #ddd; }
+    label { display: block; margin: 12px 0 6px; font-weight: bold; }
+    input { width: 100%; padding: 10px; border: 1px solid #bbb; border-radius: 6px; }
+    button { padding: 9px 11px; margin: 5px 3px 5px 0; border: 0; border-radius: 6px; cursor: pointer; background: #1769ff; color: white; }
+    button.secondary { background: #64748b; }
+    button.danger { background: #c0392b; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    #status { min-height: 42px; padding: 9px; margin: 10px 0; border-radius: 6px; background: #eef4ff; font-size: 13px; }
+    #saved-list { padding-left: 20px; }
+    #saved-list li { margin: 10px 0; }
+    #map { height: 100%; width: 100%; }
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: 270px 1fr; height: calc(100vh - 68px); }
+      aside { border-right: 0; border-bottom: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MMU Navigator – Walking Path Editor</h1>
+    <p>Private development tool. Draw paths by clicking along campus footpaths.</p>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <label for="path-name">Path name</label>
+      <input id="path-name" type="text" maxlength="100" placeholder="e.g. FCI to Library walkway">
+
+      <div>
+        <button id="start-btn">Start Drawing</button>
+        <button id="undo-btn" class="secondary" disabled>Undo Point</button>
+        <button id="finish-btn" class="secondary" disabled>Finish Path</button>
+        <button id="cancel-btn" class="danger" disabled>Cancel</button>
+      </div>
+
+      <button id="save-btn" disabled>Save Path</button>
+
+      <div id="status">
+        Press Start Drawing, then click along a walking path on the map.
+      </div>
+
+      <h3>Saved paths</h3>
+      <ul id="saved-list"></ul>
+    </aside>
+
+    <div id="map"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    const map = L.map("map", {
+      minZoom: 16,
+      maxZoom: 20,
+      maxBounds: [
+        [2.9223837616212895, 101.6367877808919],
+        [2.9333343187326957, 101.64674414055827]
+      ],
+      maxBoundsViscosity: 1.0
+    }).setView([2.9278, 101.6419], 17);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 20,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const statusBox = document.getElementById("status");
+    const nameInput = document.getElementById("path-name");
+    const startBtn = document.getElementById("start-btn");
+    const undoBtn = document.getElementById("undo-btn");
+    const finishBtn = document.getElementById("finish-btn");
+    const cancelBtn = document.getElementById("cancel-btn");
+    const saveBtn = document.getElementById("save-btn");
+    const savedList = document.getElementById("saved-list");
+
+    let drawing = false;
+    let finished = false;
+    let points = [];
+    let draftLine = null;
+
+    const savedLayer = L.layerGroup().addTo(map);
+
+    function status(message) {
+      statusBox.textContent = message;
+    }
+
+    function refreshButtons() {
+      undoBtn.disabled = !drawing || points.length === 0;
+      finishBtn.disabled = !drawing || points.length < 2;
+      cancelBtn.disabled = !drawing && !finished;
+      saveBtn.disabled = !finished || points.length < 2;
+      startBtn.disabled = drawing || finished;
+    }
+
+    function redrawDraft() {
+      if (draftLine) {
+        map.removeLayer(draftLine);
+      }
+
+      draftLine = points.length
+        ? L.polyline(points, {
+            color: "#e53935",
+            weight: 5
+          }).addTo(map)
+        : null;
+
+      refreshButtons();
+    }
+
+    function resetDraft() {
+      if (draftLine) {
+        map.removeLayer(draftLine);
+      }
+
+      draftLine = null;
+      points = [];
+      drawing = false;
+      finished = false;
+
+      refreshButtons();
+    }
+
+    map.on("click", event => {
+      if (!drawing) return;
+
+      points.push([
+        event.latlng.lat,
+        event.latlng.lng
+      ]);
+
+      redrawDraft();
+
+      status(
+        `Added point ${points.length}. Continue clicking along the footpath.`
+      );
+    });
+
+    startBtn.addEventListener("click", () => {
+      resetDraft();
+      drawing = true;
+      refreshButtons();
+
+      status(
+        "Drawing started. Click on the map to add points along the walkway."
+      );
+    });
+
+    undoBtn.addEventListener("click", () => {
+      points.pop();
+      redrawDraft();
+
+      status(
+        `Removed last point. ${points.length} point(s) remain.`
+      );
+    });
+
+    finishBtn.addEventListener("click", () => {
+      if (points.length < 2) return;
+
+      drawing = false;
+      finished = true;
+
+      refreshButtons();
+
+      status(
+        "Path finished. Enter a name, then press Save Path."
+      );
+    });
+
+    cancelBtn.addEventListener("click", () => {
+      resetDraft();
+      status("Current drawing cancelled.");
+    });
+
+    async function loadSavedPaths() {
+      savedLayer.clearLayers();
+      savedList.innerHTML = "";
+
+      try {
+        const response = await fetch("/api/walking_paths");
+
+        if (!response.ok) {
+          throw new Error("Could not load saved paths.");
+        }
+
+        const paths = await response.json();
+
+        paths.forEach(path => {
+          L.polyline(path.coordinates, {
+            color: "#1769ff",
+            weight: 4
+          }).addTo(savedLayer);
+
+          const li = document.createElement("li");
+          const title = document.createElement("span");
+
+          title.textContent = `${path.path_name} `;
+
+          const del = document.createElement("button");
+          del.textContent = "Delete";
+          del.className = "danger";
+
+          del.addEventListener("click", async () => {
+            if (!confirm(`Delete '${path.path_name}'?`)) {
+              return;
+            }
+
+            const result = await fetch(
+              `/api/walking_paths/${path.id}`,
+              { method: "DELETE" }
+            );
+
+            if (!result.ok) {
+              status("Could not delete path.");
+              return;
+            }
+
+            status(`Deleted '${path.path_name}'.`);
+            loadSavedPaths();
+          });
+
+          li.append(title, del);
+          savedList.appendChild(li);
+        });
+
+        if (!paths.length) {
+          savedList.textContent = "No paths saved yet.";
+        }
+
+      } catch (error) {
+        status(error.message);
+      }
+    }
+
+    saveBtn.addEventListener("click", async () => {
+      const pathName = nameInput.value.trim();
+
+      if (!pathName) {
+        status("Please enter a path name first.");
+        nameInput.focus();
+        return;
+      }
+
+      if (points.length < 2) {
+        status("Add at least two points.");
+        return;
+      }
+
+      saveBtn.disabled = true;
+
+      try {
+        const response = await fetch("/api/walking_paths", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            path_name: pathName,
+            coordinates: points
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.error || "Could not save path."
+          );
+        }
+
+        status(`Saved '${pathName}'.`);
+        nameInput.value = "";
+
+        resetDraft();
+
+        await loadSavedPaths();
+
+      } catch (error) {
+        status(error.message);
+        saveBtn.disabled = false;
+      }
+    });
+
+    loadSavedPaths();
+    refreshButtons();
+  </script>
+</body>
+</html>
