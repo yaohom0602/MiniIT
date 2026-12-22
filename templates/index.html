@@ -247,7 +247,7 @@
         <section class="chat-window" id="chat" aria-label="Campus assistant">
 
             <header class="chat-window-head">
-                <strong>Campus Assistant</strong>
+                <strong>MMU Chatbot</strong>
                 <a href="#" class="chat-close" title="Close">&times;</a>
             </header>
 
@@ -263,7 +263,7 @@
                     {% for m in chat_messages|reverse %}
                         <div class="chat-bubble {{ m['role'] }}">{{ m['content'] }}</div>
                     {% else %}
-                        <p class="empty">Ask me about a campus location, for example "Where can I find food?"</p>
+                        <p class="empty">Ask me about MMU!</p>
                     {% endfor %}
                 </div>
 
@@ -273,14 +273,15 @@
                     <input type="hidden" name="location" value="{{ selected['id'] if selected else '' }}">
                     <textarea name="message" rows="2" maxlength="{{ chat_max_length }}"
                             placeholder="Type your question..." required></textarea>
-                    <button type="submit" class="add-btn">Send</button>
+                    <button type="submit" class="chat-send" title="Send" aria-label="Send">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 12H6"/>
+                            <path d="M3.1 5.43a1 1 0 0 1 1.28-1.35l17 7a1 1 0 0 1 0 1.84l-17 7a1 1 0 0 1-1.28-1.35l2.5-5.28a3 3 0 0 0 0-2.58z"/>
+                        </svg>
+                    </button>
                 </form>
-
-                <p class="chat-note">
-                    Answers come from the MMU Navigator location list and may be wrong.
-                    Please don't type personal information. Messages are processed by
-                    an AI service.
-                </p>
 
                 {% if chat_messages %}
                 <form action="{{ url_for('chatbot.clear_chat_history') }}" method="POST">

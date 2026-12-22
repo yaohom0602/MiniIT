@@ -7,7 +7,8 @@ from urllib.parse import quote, unquote
 from flask import Flask, render_template, request, make_response, redirect, url_for
 from admin import admin_bp, init_db, validate_csrf_token
 
-from database import create_table, view_categories,view_saved_locations,search_locations
+from database import create_table, view_categories,view_saved_locations,search_locations,get_chat_messages
+from chatbot import chatbot_bp, get_chat_id, attach_chat_cookie,HISTORY_SHOWN, MAX_MESSAGE_LENGTH
 from location import location_bp
 from category import category_bp
 from dashboard import dashboard_bp
@@ -104,8 +105,8 @@ def home():
         None
     )
 
-
-
+    chat_id, chat_is_new = get_chat_id()
+    chat_messages = get_chat_messages(chat_id, HISTORY_SHOWN)
 
     response = make_response(render_template(
         "index.html",
@@ -120,7 +121,8 @@ def home():
         show_welcome=show_welcome,
         is_guide=is_guide,
         search_history=history,
-
+        chat_messages=chat_messages,
+        chat_max_length=MAX_MESSAGE_LENGTH
     ))
 
     if save_history:
@@ -132,7 +134,7 @@ def home():
             httponly=True
         )
 
-
+    attach_chat_cookie(response, chat_id, chat_is_new)
     return response
 
 

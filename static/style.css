@@ -1179,30 +1179,49 @@ button, input, select, textarea {
   border-radius: 50%;
   box-shadow: 0 4px 14px rgba(15, 42, 61, .35);
   text-decoration: none;
+  transition: opacity .18s ease, transform .18s ease, background .15s;
 }
 
 .chat-fab:hover {
   background: #2865a5;
 }
 
-/* Window is hidden until the address ends in #chat */
 .chat-window {
-  display: none;
   position: absolute;
   right: 0;
-  bottom: 68px;
-  width: min(360px, calc(100vw - 40px));
-  height: min(520px, calc(100vh - 160px));
+  bottom: 0;
+  width: min(340px, calc(100vw - 40px));
+  height: min(430px, calc(100vh - 100px));
+  display: flex;
   flex-direction: column;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
   overflow: hidden;
+
+  /* Closed state: invisible, can't be clicked or tabbed to */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px) scale(.97);
+  transform-origin: bottom right;
+  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
 }
 
+/* Open state */
 .chat-window:target {
-  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity .18s ease, transform .18s ease, visibility 0s;
+}
+
+.chat-widget:has(.chat-window:target) .chat-fab {
+  opacity: 0;
+  transform: scale(.7);
+  pointer-events: none;
 }
 
 .chat-window-head {
@@ -1216,22 +1235,21 @@ button, input, select, textarea {
 }
 
 .chat-close {
-  font-size: 1.4rem;
+  font-size: 1.6rem;
+  padding: 0 4px;
   line-height: 1;
   text-decoration: none;
 }
-
 .chat-body {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
+  padding: 0;
 }
 
 .chat-body .flash-message {
-  margin: 0;
+  margin: 10px 12px 0;
 }
 
 .chat-log {
@@ -1239,9 +1257,11 @@ button, input, select, textarea {
   min-height: 0;
   overflow-y: auto;
   display: flex;
-  flex-direction: column-reverse;   /* keeps the newest message in view */
+  flex-direction: column-reverse;
   gap: 10px;
+  padding: 12px;
 }
+
 
 .chat-bubble {
   max-width: 85%;
@@ -1263,24 +1283,62 @@ button, input, select, textarea {
   border: 1px solid var(--line);
 }
 
+
 .chat-form {
+  flex: 0 0 auto;
   display: flex;
+  align-items: center;
   gap: 8px;
-  align-items: flex-end;
+  padding: 10px 12px;
+  background: #fff;
+  border-top: 1px solid var(--line);
 }
 
 .chat-form textarea {
   flex: 1;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  min-width: 0;
+  padding: 9px 14px;
+  background: var(--chart);
+  border: 1px solid transparent;
+  border-radius: 18px;
   resize: none;
+  outline: none;
 }
 
-.chat-note {
-  margin: 0;
-  font-size: .75rem;
-  color: #666;
+.chat-form textarea:focus {
+  background: #fff;
+  border-color: #2865a5;
+}
+
+.chat-body > form:not(.chat-form) {
+  flex: 0 0 auto;
+  padding: 0 12px 10px;
+  text-align: center;
+  background: #fff;
+}
+
+
+.chat-send {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  background: #2865a5;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.chat-send svg {
+  margin-left: 2px;
+}
+
+.chat-send:hover {
+  background: var(--ink);
 }
 
 .visually-hidden {

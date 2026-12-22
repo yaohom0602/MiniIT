@@ -3,7 +3,7 @@ import re
 import secrets
 
 from dotenv import load_dotenv
-from flask import (Blueprint, flash,redirect, url_for, request, make_response)
+from flask import (Blueprint, render_template, flash,redirect, url_for, request, make_response)
 from openai import OpenAI, RateLimitError
 
 from admin import validate_csrf_token
@@ -20,9 +20,9 @@ load_dotenv()
 
 chatbot_bp = Blueprint("chatbot", __name__)
 
-MAX_MESSAGE_LENGTH = 300   # characters per question
+MAX_MESSAGE_LENGTH = 450  # characters per question
 MAX_PER_MINUTE = 5         # per visitor
-DAILY_LIMIT = 300          # all visitors together; keep below your provider's free limit
+DAILY_LIMIT = 300          # all visitors together;
 HISTORY_SENT = 6           # recent messages the AI remembers
 HISTORY_SHOWN = 20         # messages shown on the page
 
@@ -30,8 +30,6 @@ CHAT_COOKIE = "chat_id"
 
 
 def get_chat_id():
-    # A random id in a cookie tells visitors' chats apart. Anything that
-    # doesn't look like one we made is ignored.
     chat_id = request.cookies.get(CHAT_COOKIE, "")
     if re.fullmatch(r"[A-Za-z0-9_-]{16,64}", chat_id):
         return chat_id, False
@@ -135,7 +133,6 @@ def ask_ai(chat_id, message):
 
 @chatbot_bp.route("/chat", methods=["GET", "POST"])
 def chat():
-    # The chat now lives on the map page, so opening /chat directly goes there
     if request.method == "GET":
         return redirect(url_for("home") + "#chat")
 
