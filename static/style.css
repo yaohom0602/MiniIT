@@ -1057,6 +1057,300 @@ button, input, select, textarea {
   text-decoration: underline;
 }
 
+/* ==================================================
+   GPS NAVIGATION
+   Added without changing the existing styles
+   ================================================== */
+
+/* Go button inside each location popup */
+.go-button {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 9px 14px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.go-button:hover {
+    background: #214b65;
+}
+
+/* Highlight only the destination marker */
+.destination-highlight {
+    filter: hue-rotate(95deg) saturate(2.2)
+            drop-shadow(0 0 6px rgba(245, 158, 11, .95));
+}
+
+/* Navigation information panel on the map */
+.navigation-panel {
+    position: absolute;
+    z-index: 1001;
+    left: 20px;
+    bottom: 20px;
+    width: min(320px, calc(100% - 40px));
+    padding: 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(15, 42, 61, .2);
+}
+
+.navigation-panel[hidden] {
+    display: none !important;
+}
+
+.navigation-panel h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-head);
+    font-size: 1.15rem;
+}
+
+.navigation-panel p {
+    margin: 0 0 8px;
+}
+
+#navigation-distance {
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+#compass-status {
+    color: #666;
+    font-size: .9rem;
+}
+
+.end-navigation-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px 14px;
+    background: #d64545;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.end-navigation-btn:hover {
+    background: #b83232;
+}
+
+/* Triangular arrow representing the direction the phone is facing */
+.user-arrow-icon {
+    background: transparent;
+    border: none;
+}
+
+.phone-direction-arrow {
+    width: 0;
+    height: 0;
+    margin: 2px auto 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-bottom: 25px solid #0F2A3D;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45));
+    transform: rotate(0deg);
+    transform-origin: 50% 50%;
+}
+
+
+/* ---------- Chatbot ---------- */
+
+.chat-widget {
+  position: fixed;
+  right: 20px;
+  bottom: 40px;   /* leaves the map credit at the bottom edge visible */
+  z-index: 1500;
+}
+
+.chat-fab {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(15, 42, 61, .35);
+  text-decoration: none;
+  transition: opacity .18s ease, transform .18s ease, background .15s;
+}
+
+.chat-fab:hover {
+  background: #2865a5;
+}
+
+.chat-window {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(340px, calc(100vw - 40px));
+  height: min(430px, calc(100vh - 100px));
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+  overflow: hidden;
+
+  /* Closed state: invisible, can't be clicked or tabbed to */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px) scale(.97);
+  transform-origin: bottom right;
+  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+}
+
+/* Open state */
+.chat-window:target {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity .18s ease, transform .18s ease, visibility 0s;
+}
+
+.chat-widget:has(.chat-window:target) .chat-fab {
+  opacity: 0;
+  transform: scale(.7);
+  pointer-events: none;
+}
+
+.chat-window-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.chat-close {
+  font-size: 1.6rem;
+  padding: 0 4px;
+  line-height: 1;
+  text-decoration: none;
+}
+.chat-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.chat-body .flash-message {
+  margin: 10px 12px 0;
+}
+
+.chat-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+  padding: 12px;
+}
+
+
+.chat-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble.user {
+  align-self: flex-end;
+  background: #2865a5;
+  color: #fff;
+}
+
+.chat-bubble.assistant {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+
+.chat-form {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  border-top: 1px solid var(--line);
+}
+
+.chat-form textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 14px;
+  background: var(--chart);
+  border: 1px solid transparent;
+  border-radius: 18px;
+  resize: none;
+  outline: none;
+}
+
+.chat-form textarea:focus {
+  background: #fff;
+  border-color: #2865a5;
+}
+
+.chat-body > form:not(.chat-form) {
+  flex: 0 0 auto;
+  padding: 0 12px 10px;
+  text-align: center;
+  background: #fff;
+}
+
+
+.chat-send {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  background: #2865a5;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.chat-send svg {
+  margin-left: 2px;
+}
+
+.chat-send:hover {
+  background: var(--ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+
 /* ---------- Mobile: panel stacks above the map ---------- */
 
 /* ==================================================
@@ -1171,122 +1465,18 @@ button, input, select, textarea {
   }
 
   .tour-tip {
-  left: 50% !important;
-  right: auto !important;
-  top: auto !important;
-  bottom: 16px !important;
-  transform: translateX(-50%) !important;
+    left: 50% !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 16px !important;
+    transform: translateX(-50%) !important;
+  }
+
+  .navigation-panel {
+    left: 12px;
+    bottom: 12px;
+    width: min(320px, calc(100% - 24px));
   }
 }
 
 
-/* ==================================================
-   GPS NAVIGATION
-   Added without changing the existing styles
-   ================================================== */
-
-/* Go button inside each location popup */
-.go-button {
-    display: block;
-    width: 100%;
-    margin-top: 12px;
-    padding: 9px 14px;
-    background: var(--ink);
-    color: #fff;
-    border: none;
-    border-radius: 7px;
-    font: inherit;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.go-button:hover {
-    background: #214b65;
-}
-
-/* Highlight only the destination marker */
-.destination-highlight {
-    filter: hue-rotate(95deg) saturate(2.2)
-            drop-shadow(0 0 6px rgba(245, 158, 11, .95));
-}
-
-/* Navigation information panel on the map */
-.navigation-panel {
-    position: absolute;
-    z-index: 1001;
-    left: 20px;
-    bottom: 20px;
-    width: min(320px, calc(100% - 40px));
-    padding: 16px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: 0 4px 16px rgba(15, 42, 61, .2);
-}
-
-.navigation-panel[hidden] {
-    display: none !important;
-}
-
-.navigation-panel h3 {
-    margin: 0 0 8px;
-    font-family: var(--font-head);
-    font-size: 1.15rem;
-}
-
-.navigation-panel p {
-    margin: 0 0 8px;
-}
-
-#navigation-distance {
-    font-size: 1.2rem;
-    font-weight: 500;
-}
-
-#compass-status {
-    color: #666;
-    font-size: .9rem;
-}
-
-.end-navigation-btn {
-    width: 100%;
-    margin-top: 8px;
-    padding: 9px 14px;
-    background: #d64545;
-    color: #fff;
-    border: none;
-    border-radius: 7px;
-    font: inherit;
-    cursor: pointer;
-}
-
-.end-navigation-btn:hover {
-    background: #b83232;
-}
-
-/* Triangular arrow representing the direction the phone is facing */
-.user-arrow-icon {
-    background: transparent;
-    border: none;
-}
-
-.phone-direction-arrow {
-    width: 0;
-    height: 0;
-    margin: 2px auto 0;
-    border-left: 9px solid transparent;
-    border-right: 9px solid transparent;
-    border-bottom: 25px solid #0F2A3D;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45));
-    transform: rotate(0deg);
-    transform-origin: 50% 50%;
-}
-
-/* Mobile navigation panel */
-@media (max-width: 720px) {
-    .navigation-panel {
-        left: 12px;
-        bottom: 12px;
-        width: min(320px, calc(100% - 24px));
-    }
-}

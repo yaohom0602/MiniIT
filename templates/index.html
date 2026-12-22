@@ -122,6 +122,7 @@
                 <div class="feedback">
                     <a href="{{ url_for('dashboard.feedback') }}">Report / Feedback</a>
                 </div>
+
         </aside>
 
             <!-- MAP -->
@@ -229,6 +230,71 @@
                 <a class="edit-btn" href="{{ url_for('home') }}">Finish</a>
             {% endif %}
         </div>
+    </div>
+    {% endif %}
+    {% if not is_guide %}
+    <div class="chat-widget">
+
+        <a href="#chat" class="chat-fab" title="Chat with the assistant">
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+            </svg>
+            <span class="visually-hidden">Open the campus assistant</span>
+        </a>
+
+        <section class="chat-window" id="chat" aria-label="Campus assistant">
+
+            <header class="chat-window-head">
+                <strong>MMU Chatbot</strong>
+                <a href="#" class="chat-close" title="Close">&times;</a>
+            </header>
+
+            <div class="chat-body">
+
+                {% with notices = get_flashed_messages() %}
+                    {% for notice in notices %}
+                        <div class="flash-message">{{ notice }}</div>
+                    {% endfor %}
+                {% endwith %}
+
+                <div class="chat-log">
+                    {% for m in chat_messages|reverse %}
+                        <div class="chat-bubble {{ m['role'] }}">{{ m['content'] }}</div>
+                    {% else %}
+                        <p class="empty">Ask me about MMU!</p>
+                    {% endfor %}
+                </div>
+
+                <form action="{{ url_for('chatbot.chat') }}" method="POST" class="chat-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="q" value="{{ query }}">
+                    <input type="hidden" name="location" value="{{ selected['id'] if selected else '' }}">
+                    <textarea name="message" rows="2" maxlength="{{ chat_max_length }}"
+                            placeholder="Type your question..." required></textarea>
+                    <button type="submit" class="chat-send" title="Send" aria-label="Send">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 12H6"/>
+                            <path d="M3.1 5.43a1 1 0 0 1 1.28-1.35l17 7a1 1 0 0 1 0 1.84l-17 7a1 1 0 0 1-1.28-1.35l2.5-5.28a3 3 0 0 0 0-2.58z"/>
+                        </svg>
+                    </button>
+                </form>
+
+                {% if chat_messages %}
+                <form action="{{ url_for('chatbot.clear_chat_history') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="q" value="{{ query }}">
+                    <input type="hidden" name="location" value="{{ selected['id'] if selected else '' }}">
+                    <button type="submit" class="history-clear">Clear conversation</button>
+                </form>
+                {% endif %}
+
+            </div>
+        </section>
+
     </div>
     {% endif %}
     <!-- LEAFLET JAVASCRIPT -->
