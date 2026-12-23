@@ -24,11 +24,11 @@ CODE_SHAPE = re.compile(r"[A-Z]{4}[0-9]{4}")
 def special_location(letter):
     """ Buildings that have rooms inside. """
     buildings = {
-        "J": ("FCM",),
-        "L": ("FOE", "FAIE"),
-        "N": ("CLC",),
-        "Q": ("FCI",),
-        "R": ("FOM",),
+        "J": "FCM",
+        "L": "FAIE",
+        "N": "CLC",
+        "Q": "FCI",
+        "R": "FOM",
     }
     return buildings.get(letter)
 
