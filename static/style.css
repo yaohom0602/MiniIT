@@ -1115,6 +1115,11 @@ button, input, select, textarea {
     margin: 0 0 8px;
 }
 
+#destination-details {
+    color: #555;
+    font-size: .9rem;
+}
+
 #navigation-distance {
     font-size: 1.2rem;
     font-weight: 500;
