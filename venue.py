@@ -39,3 +39,57 @@ def find_building(name, saved_locations):
             return loc
     return None
 
+def find_building(name, saved_locations):
+    for loc in saved_locations:
+        if loc["name"].strip().lower() == name.lower():
+            return loc
+    return None
+
+
+def decode_venue_code(text, saved_locations):
+    code = re.sub(r"\s+", "", text).upper()
+
+    if not CODE_SHAPE.fullmatch(code):
+        return None
+
+    campus, building_letter, wing_letter, type_letter = code[0:4]
+    floor_digit = code[4]
+    room = code[5:]
+
+    # This project only covers Cyberjaya
+    if campus != "C":
+        return {"error": "Only Cyberjaya venue codes are supported (they start with C)."}
+
+    name = special_location(building_letter)
+    if name is None:
+        return {"error": f"'{building_letter}' is not a known building letter."}
+
+    if wing_letter not in WINGS:
+        return {"error": f"'{wing_letter}' is not a known wing."}
+
+    if type_letter not in TYPES:
+        return {"error": f"'{type_letter}' is not a known venue type (use R or X)."}
+
+    if room == "000":
+        return {"error": "The room number cannot be 000."}
+
+    building = find_building(name, saved_locations)
+    if building is None:
+        return {"error": f"Building {name[0]} is not on the map yet."}
+
+    building_name = building["name"].strip().upper()
+    wing = WINGS[wing_letter]
+    floor = FLOORS.get(floor_digit, f"Floor {floor_digit}")
+    venue_type = TYPES[type_letter]
+
+    return {
+        "ok": True,
+        "code": code,
+        "building_id": building["id"],
+        "building": building_name,
+        "wing": wing,
+        "type": venue_type,
+        "floor": floor,
+        "room": room,
+        "summary": f"{building_name} · {wing} · {floor} · {venue_type} {room}",
+    }
