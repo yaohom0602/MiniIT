@@ -15,6 +15,7 @@ from location import location_bp
 from category import category_bp
 from dashboard import dashboard_bp
 from guide import guide_bp, TOUR_STEPS, WELCOME_VERSION
+from venue import decode_venue_code
 
 app = Flask(__name__)
 app.secret_key = "MMU"
@@ -75,7 +76,27 @@ def home():
     selected_id = request.args.get("location", type=int)
     categories = view_categories()
     saved_locations = view_saved_locations()
-    results = search_locations(query) if query else []
+    results = []
+    venue = None
+    venue_error = None
+
+    if query:
+        decoded = decode_venue_code(query, saved_locations)
+
+        if decoded is None:
+            # Not a venue code, so use the normal search
+            results = search_locations(query)
+        elif decoded.get("ok"):
+            venue = decoded
+            # One result that points to the building's marker
+            results = [{
+                "id": decoded["building_id"],
+                "name": decoded["code"],
+                "category": f"{decoded['building']} · {decoded['wing']}",
+                "description": decoded["summary"],
+            }]
+        else:
+            venue_error = decoded["error"]
     history = load_history()
     save_history = bool(query) and len(results) > 0
     if save_history:
@@ -101,7 +122,9 @@ def home():
         is_guide=is_guide,
         search_history=history,
         chat_messages=chat_messages,
-        chat_max_length=MAX_MESSAGE_LENGTH
+        chat_max_length=MAX_MESSAGE_LENGTH,
+        venue=venue,
+        venue_error=venue_error,
     ))
 
     if save_history:

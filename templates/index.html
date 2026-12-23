@@ -94,7 +94,7 @@
                                 <span class="result-category">{{ loc['category'] }}</span>
                             </a>
                         {% else %}
-                            <p>No locations found.</p>
+                            <p>{{ venue_error or "No locations found." }}</p>
                         {% endfor %}
                     {% endif %}
                 </div>
@@ -164,6 +164,7 @@
             <!-- NAVIGATION DETAILS -->
             <div id="navigation-panel" class="navigation-panel" hidden>
                 <h3 id="destination-name"></h3>
+                <p id="destination-details" hidden></p>
                 <p id="navigation-distance">Getting your location...</p>
                 <p id="compass-status">Starting phone compass...</p>
                 <button id="end-navigation" type="button" class="end-navigation-btn">
@@ -324,6 +325,7 @@
         const searchQuery = {{ query | tojson }};
         const searchIds = {{ results | map(attribute='id') | list | tojson }};
         const isSearching = searchQuery !== "";
+        const venueInfo = {{ venue | tojson }};
 
         // MAP MARKER LAYER
         const markerLayer = L.layerGroup().addTo(map);
@@ -335,6 +337,7 @@
         const navigationDistance = document.getElementById("navigation-distance");
         const compassStatus = document.getElementById("compass-status");
         const endNavigationButton = document.getElementById("end-navigation");
+        const destinationDetails = document.getElementById("destination-details");
 
         let currentUserPosition = null;
         let userLocationMarker = null;
@@ -684,6 +687,13 @@
             );
         }
 
+        // Room details for a marker, only while a venue code search is showing
+        function venueFor(loc) {
+            if (venueInfo && activeUseSearch && String(loc.id) === String(venueInfo.building_id)) {
+                return venueInfo;
+            }
+            return null;
+        }
         // START NAVIGATION TO THE SELECTED LOCATION
         function startNavigation(locationId) {
             const destination = locations.find(function (loc) {
@@ -695,7 +705,10 @@
             }
 
             navigationDestination = destination;
-            destinationName.textContent = destination.name;
+            const venueHere = venueFor(destination);
+            destinationName.textContent = venueHere ? venueHere.code : destination.name;
+            destinationDetails.textContent = venueHere ? venueHere.summary : "";
+            destinationDetails.hidden = !venueHere;
             navigationDistance.textContent = "Getting your location...";
             compassStatus.textContent = "Starting phone compass...";
             navigationPanel.hidden = false;
@@ -807,10 +820,20 @@
                 marker.addTo(markerLayer);
 
                 // Location details and Go button.
-                marker.bindPopup(`
-                    <h3>${loc.name}</h3>
+                const venueHere = venueFor(loc);
+
+                const popupContent = venueHere
+                    ? `<h3>${venueHere.code}</h3>
+                    <p><b>Building:</b> ${venueHere.building}</p>
+                    <p><b>Wing:</b> ${venueHere.wing}</p>
+                    <p><b>Floor:</b> ${venueHere.floor}</p>
+                    <p><b>${venueHere.type}:</b> ${venueHere.room}</p>`
+                    : `<h3>${loc.name}</h3>
                     <p><b>Category:</b> ${loc.category}</p>
-                    <p>${loc.description || ""}</p>
+                    <p>${loc.description || ""}</p>`;
+
+                marker.bindPopup(`
+                    ${popupContent}
                     <button type="button"
                             class="go-button"
                             data-location-id="${loc.id}">

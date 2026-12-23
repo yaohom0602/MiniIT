@@ -1,6 +1,7 @@
-
 import sqlite3
 import json
+import math
+import heapq
 
 
 # Connect to the database
@@ -683,10 +684,6 @@ def clear_chat(chat_id):
 # --------------------------------------------------
 # WALKING NAVIGATION NETWORK
 # --------------------------------------------------
-
-import math
-import heapq
-
 WALKING_PATH_GAP_METRES = 3.0
 WALKING_ROUTE_SNAP_LIMIT_METRES = 120.0
 _WALKING_GRAPH_CACHE_KEY = None
