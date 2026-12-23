@@ -346,6 +346,8 @@
         let activeUseSearch = true;
         let compassListening = false;
         let phoneHeading = 0;
+        let walkingRouteLine = null;
+        let routeRequestNumber = 0;
 
         // DISPLAY THE NORMAL USER LOCATION MARKER
         function showNormalUserMarker(latitude, longitude) {
@@ -507,56 +509,87 @@
             );
         });
 
-        // CALCULATE STRAIGHT-LINE DISTANCE USING THE HAVERSINE FORMULA
-        function calculateDistance(lat1, lon1, lat2, lon2) {
-            const earthRadius = 6371000;
-            const toRadians = function (degrees) {
-                return degrees * Math.PI / 180;
-            };
-
-            const differenceLat = toRadians(lat2 - lat1);
-            const differenceLon = toRadians(lon2 - lon1);
-
-            const a =
-                Math.sin(differenceLat / 2) * Math.sin(differenceLat / 2) +
-                Math.cos(toRadians(lat1)) *
-                Math.cos(toRadians(lat2)) *
-                Math.sin(differenceLon / 2) *
-                Math.sin(differenceLon / 2);
-
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return earthRadius * c;
-        }
-
+        // FORMAT DISTANCE IN METRES OR KILOMETRES
         function formatDistance(distance) {
             if (distance < 1000) {
-                return Math.round(distance) + " m";
-            }
-            return (distance / 1000).toFixed(2) + " km";
+               return Math.round(distance) + " m";
         }
 
-        // UPDATE THE DISTANCE WHENEVER A NEW GPS POSITION IS RECEIVED
-        function updateNavigationDistance() {
+             return (distance / 1000).toFixed(2) + " km";
+       }
+
+
+        // REQUEST THE SHORTEST WALKING ROUTE FROM FLASK
+        async function updateNavigationDistance() {
             if (!navigationDestination) {
-                return;
+               return;
             }
 
             if (!currentUserPosition) {
-                navigationDistance.textContent = "Getting your location...";
+               navigationDistance.textContent = "Getting your location...";
                 return;
             }
+            const requestNumber = ++routeRequestNumber;
+            navigationDistance.textContent = "Calculating walking route...";
 
-            const distance = calculateDistance(
-                currentUserPosition.latitude,
-                currentUserPosition.longitude,
-                Number(navigationDestination.latitude),
-                Number(navigationDestination.longitude)
-            );
+            try {
+               const response = await fetch("/api/walking_route", {
+                  method: "POST",
+                  headers: {
+                      "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                  latitude: currentUserPosition.latitude,
+                  longitude: currentUserPosition.longitude,
+                  destination_id: navigationDestination.id
+                  })
+               });
 
+               const result = await response.json();
+
+               // Ignore an older request if a newer GPS update has arrived.
+               if (
+                  requestNumber !== routeRequestNumber ||
+                  !navigationDestination
+               ) {
+                  return;
+               }
+
+               if (!response.ok) {
+                  if (walkingRouteLine) {
+                     map.removeLayer(walkingRouteLine);
+                     walkingRouteLine = null;
+                  }
+                   navigationDistance.textContent =
+                      result.error || "No walking route found.";
+
+                   return;
+                }
+
+                // Draw the walking route on the map.
+                if (!walkingRouteLine) {
+                   walkingRouteLine = L.polyline(result.coordinates, {
+                      color: "#1769ff",
+                      weight: 6,
+                      opacity: 0.9,
+                      lineCap: "round",
+                      lineJoin: "round"
+                   }).addTo(map);
+                } else {
+                   walkingRouteLine.setLatLngs(result.coordinates);
+                }
+                walkingRouteLine.bringToFront();
+                // Display the actual walking distance.
+                navigationDistance.textContent =
+                   "Walking distance: " + formatDistance(result.distance);
+
+    } catch (error) {
+        if (requestNumber === routeRequestNumber) {
             navigationDistance.textContent =
-                formatDistance(distance) + " away";
+                "Could not calculate walking route. Check your connection.";
         }
-
+    }
+}
         // READ THE DIRECTION THE PHONE IS FACING
         function handleDeviceOrientation(event) {
             let heading = null;
@@ -690,17 +723,19 @@
         // STOP NAVIGATION AND GPS UPDATES
         function endNavigation() {
             navigationDestination = null;
-
+            routeRequestNumber++;
+            if (walkingRouteLine) {
+                map.removeLayer(walkingRouteLine);
+                walkingRouteLine = null;
+            }
             if (gpsWatchId !== null) {
                 navigator.geolocation.clearWatch(gpsWatchId);
                 gpsWatchId = null;
             }
-
             if (userArrowMarker) {
                 map.removeLayer(userArrowMarker);
                 userArrowMarker = null;
             }
-
             if (compassListening) {
                 window.removeEventListener(
                     "deviceorientation",
@@ -709,25 +744,21 @@
                 );
                 compassListening = false;
             }
-
             if (currentUserPosition) {
                 showNormalUserMarker(
                     currentUserPosition.latitude,
                     currentUserPosition.longitude
                 );
             }
-
             navigationPanel.hidden = true;
             showLocations(activeCategory, activeUseSearch);
         }
-
         endNavigationButton.addEventListener("click", endNavigation);
 
         // DISPLAY LOCATIONS BASED ON THE SELECTED CATEGORY OR SEARCH
         function showLocations(selectedCategory, useSearch) {
             activeCategory = selectedCategory;
             activeUseSearch = useSearch;
-
             markerLayer.clearLayers();
 
             const baseLocations = (useSearch && isSearching)
