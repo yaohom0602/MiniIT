@@ -199,6 +199,15 @@ def create_table():
         )
     """)
 
+    # Search history
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS search_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            search_query TEXT NOT NULL,
+            result_count INTEGER NOT NULL,
+            searched_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
     conn.commit()
     conn.close()
 

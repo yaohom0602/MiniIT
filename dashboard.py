@@ -12,8 +12,11 @@ from database import (
     set_feedback_status,
     delete_feedback,
     get_dashboard_stats,
-    view_locations
+    view_locations,
+    get_top_searches,
+    get_failed_searches
 )
+
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
