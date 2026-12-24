@@ -1356,6 +1356,150 @@ button, input, select, textarea {
 }
 
 
+/* ========================================
+   SEARCH ANALYTICS
+======================================== */
+
+.search-analytics {
+    margin-top: 32px;
+    margin-bottom: 32px;
+}
+
+.search-analytics__header {
+    margin-bottom: 20px;
+}
+
+.search-analytics__header h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    color: #202938;
+}
+
+.search-analytics__header p {
+    margin: 0;
+    color: #737d8c;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Two-column layout */
+
+.search-analytics__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* Analytics cards */
+
+.search-analytics__card {
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e5e9ef;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.search-analytics__card-header {
+    margin-bottom: 20px;
+}
+
+.search-analytics__card-header h3 {
+    margin: 0 0 5px;
+    font-size: 17px;
+    color: #202938;
+}
+
+.search-analytics__card-header p {
+    margin: 0;
+    font-size: 13px;
+    color: #8490a0;
+}
+
+/* Table */
+
+.search-analytics__table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.search-analytics__table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.search-analytics__table th {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e9edf2;
+    color: #8490a0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.search-analytics__table td {
+    padding: 15px 10px;
+    border-bottom: 1px solid #f0f2f5;
+    font-size: 13px;
+}
+
+.search-analytics__table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.search-analytics__keyword {
+    color: #344054;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.search-analytics__count {
+    color: #202938;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Horizontal bars */
+
+.search-analytics__bar-track {
+    width: 100%;
+    min-width: 65px;
+    height: 9px;
+    background: #edf0f4;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.search-analytics__bar {
+    height: 100%;
+    border-radius: 20px;
+    min-width: 0;
+}
+
+.search-analytics__bar--popular {
+    background: #3478db;
+}
+
+.search-analytics__bar--failed {
+    background: #e18a48;
+}
+
+/* Empty state */
+
+.search-analytics__empty {
+    padding: 30px 12px;
+    text-align: center;
+    color: #929baa;
+    font-size: 13px;
+    background: #f8f9fb;
+    border-radius: 8px;
+}
+
+
 /* ---------- Mobile: panel stacks above the map ---------- */
 
 /* ==================================================
@@ -1482,6 +1626,27 @@ button, input, select, textarea {
     bottom: 12px;
     width: min(320px, calc(100% - 24px));
   }
+  .search-analytics__card {
+      padding: 15px 12px;
+  }
+
+  .search-analytics__table th,
+  .search-analytics__table td {
+      padding: 12px 7px;
+      font-size: 12px;
+  }
+
+  .search-analytics__bar-track {
+      min-width: 45px;
+  }
+  /* Responsive layout */
+
+@media (max-width: 900px) {
+    .search-analytics__grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 }
 
 

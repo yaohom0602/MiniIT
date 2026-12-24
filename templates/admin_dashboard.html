@@ -110,6 +110,124 @@
             {% endfor %}
         </section>
 
+        <!-- SEARCH ANALYTICS -->
+        <section class="search-analytics">
+
+            <div class="search-analytics__header">
+                <h2>Search Analytics</h2>
+                <p>Understand what users are searching for and identify missing locations.</p>
+            </div>
+
+            <div class="search-analytics__grid">
+
+                <!-- POPULAR SEARCHES -->
+                <div class="search-analytics__card">
+
+                    <div class="search-analytics__card-header">
+                        <h3>Popular Searches</h3>
+                        <p>Top 5 successful searches</p>
+                    </div>
+
+                    {% if top_searches %}
+                    <div class="search-analytics__table-wrapper">
+                        <table class="search-analytics__table">
+                            <thead>
+                                <tr>
+                                    <th>Search Keyword</th>
+                                    <th>Search Frequency</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in top_searches %}
+                                <tr>
+                                    <td class="search-analytics__keyword">
+                                        {{ item['search_query'] }}
+                                    </td>
+
+                                    <td>
+                                        <div class="search-analytics__bar-container">
+                                            <div class="search-analytics__bar-track">
+                                                <div
+                                                    class="search-analytics__bar search-analytics__bar--popular"
+                                                    style="width: {{ item['percentage'] }}%">
+                                                </div>
+                                            </div>
+
+                                            <span class="search-analytics__count">
+                                                {{ item['search_count'] }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <div class="search-analytics__empty">
+                            No successful searches recorded yet.
+                        </div>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- UNSUCCESSFUL SEARCHES -->
+                <div class="search-analytics__card">
+
+                    <div class="search-analytics__card-header">
+                        <h3>Unsuccessful Searches</h3>
+                        <p>Top 10 searches with no results</p>
+                    </div>
+
+                    {% if failed_searches %}
+                    <div class="search-analytics__table-wrapper">
+                        <table class="search-analytics__table">
+                            <thead>
+                                <tr>
+                                    <th>Search Keyword</th>
+                                    <th>Search Frequency</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in failed_searches %}
+                                <tr>
+                                    <td class="search-analytics__keyword">
+                                        {{ item['search_query'] }}
+                                    </td>
+
+                                    <td>
+                                        <div class="search-analytics__bar-container">
+                                            <div class="search-analytics__bar-track">
+                                                <div
+                                                    class="search-analytics__bar search-analytics__bar--failed"
+                                                    style="width: {{ item['percentage'] }}%">
+                                                </div>
+                                            </div>
+
+                                            <span class="search-analytics__count">
+                                                {{ item['search_count'] }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <div class="search-analytics__empty">
+                            No unsuccessful searches recorded.
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </section>
+
     </main>
 </body>
 </html>

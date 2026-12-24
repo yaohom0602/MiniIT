@@ -64,7 +64,9 @@ def admin_dashboard():
         "admin_dashboard.html",
         stats=get_dashboard_stats(),
         feedback_list=view_feedback(status),
-        status=status
+        status=status,
+        top_searches=get_top_searches(),
+        failed_searches=get_failed_searches()
     )
 
 @dashboard_bp.route("/admin/feedback/<int:feedback_id>/status", methods=["POST"])
