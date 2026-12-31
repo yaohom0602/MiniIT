@@ -183,11 +183,13 @@ def build_system_prompt():
 
 def ask_ai(chat_id, message):
     api_key = os.getenv("AI_API_KEY")
+
     if not api_key:
         flash("The assistant is not set up yet.")
-        return None
+        return None, None
 
     history = get_chat_messages(chat_id, HISTORY_SENT)
+
     messages = (
         [{"role": "system", "content": build_system_prompt()}]
         + history
@@ -200,27 +202,85 @@ def ask_ai(chat_id, message):
             base_url=os.getenv("AI_BASE_URL"),
             timeout=20
         )
+
         response = client.chat.completions.create(
             model=os.getenv("AI_MODEL"),
             messages=messages,
             max_tokens=1000
         )
-        reply = (response.choices[0].message.content or "").strip()
+
+        raw_reply = (response.choices[0].message.content or "").strip()
 
     except RateLimitError:
         flash("The assistant is busy right now. Please try again in a minute.")
-        return None
+        return None, None
 
     except Exception as error:
         print("AI error:", error)
         flash("Sorry, the assistant could not answer. Please try again.")
-        return None
+        return None, None
+
+    if not raw_reply:
+        flash("Sorry, the assistant could not answer. Please try again.")
+        return None, None
+
+    # Read the AI's plain-text response
+    intent = "general"
+    location_name = None
+    reply_lines = []
+    reading_reply = False
+    valid_format = False
+
+    for line in raw_reply.splitlines():
+        key, separator, value = line.partition(":")
+
+        if not reading_reply and separator:
+            key = key.strip().lower()
+            value = value.strip()
+
+            if key == "intent":
+                intent = value.lower()
+
+            elif key == "location":
+                location_name = value
+
+            elif key == "reply":
+                reading_reply = True
+                valid_format = True
+
+                if value:
+                    reply_lines.append(value)
+
+                continue
+
+        elif reading_reply:
+            reply_lines.append(line)
+
+    # If the AI does not follow the format, keep its normal answer
+    if valid_format:
+        reply = "\n".join(reply_lines).strip()
+    else:
+        reply = raw_reply
+        intent = "general"
+        location_name = None
+
+    # Verify the destination against the database
+    navigation_id = None
+
+    if intent == "navigation" and location_name:
+        if location_name.lower() != "none":
+            saved_locations = view_saved_locations()
+
+            for location in saved_locations:
+                if location["name"].strip().casefold() == location_name.casefold():
+                    navigation_id = location["id"]
+                    break
 
     if not reply:
         flash("Sorry, the assistant could not answer. Please try again.")
-        return None
+        return None, None
 
-    return reply[:1500]
+    return reply[:1500], navigation_id
 
 
 @chatbot_bp.route("/chat", methods=["GET", "POST"])
