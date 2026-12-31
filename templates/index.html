@@ -166,6 +166,7 @@
                 <h3 id="destination-name"></h3>
                 <p id="destination-details" hidden></p>
                 <p id="navigation-distance">Getting your location...</p>
+                <p id="navigation-eta">Calculating arrival time...</p>
                 <p id="compass-status">Starting phone compass...</p>
                 <button id="end-navigation" type="button" class="end-navigation-btn">
                     End Navigation
@@ -336,6 +337,7 @@
         const destinationName = document.getElementById("destination-name");
         const navigationDistance = document.getElementById("navigation-distance");
         const compassStatus = document.getElementById("compass-status");
+        const navigationETA = document.getElementById("navigation-eta");
         const endNavigationButton = document.getElementById("end-navigation");
         const destinationDetails = document.getElementById("destination-details");
 
@@ -521,6 +523,28 @@
              return (distance / 1000).toFixed(2) + " km";
        }
 
+    // CALCULATE ESTIMATED WALKING DURATION
+    function calculateWalkingDuration(distance) {
+    const walkingSpeed = 1.2; // metres per second
+
+    const durationSeconds = distance / walkingSpeed;
+    const durationMinutes = Math.max(1, Math.ceil(durationSeconds / 60));
+
+    return durationMinutes;
+    }
+
+    // CALCULATE ESTIMATED ARRIVAL TIME
+    function calculateArrivalTime(durationMinutes) {
+    const arrivalDate = new Date(
+    Date.now() + durationMinutes * 60 * 1000
+    );
+
+    return arrivalDate.toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit"
+    });
+    }
+
 
         // REQUEST THE SHORTEST WALKING ROUTE FROM FLASK
         async function updateNavigationDistance() {
@@ -582,9 +606,19 @@
                    walkingRouteLine.setLatLngs(result.coordinates);
                 }
                 walkingRouteLine.bringToFront();
-                // Display the actual walking distance.
-                navigationDistance.textContent =
-                   "Walking distance: " + formatDistance(result.distance);
+    // Display the actual walking distance.
+    navigationDistance.textContent =
+        "Walking distance: " + formatDistance(result.distance);
+
+    // Calculate estimated walking duration.
+    const walkingMinutes = calculateWalkingDuration(result.distance);
+
+    // Calculate estimated arrival time.
+    const arrivalTime = calculateArrivalTime(walkingMinutes);
+
+    // Display duration and arrival time.
+    navigationETA.textContent =
+        "Estimated duration: " + walkingMinutes + " min | Arrive at: " + arrivalTime;
 
     } catch (error) {
         if (requestNumber === routeRequestNumber) {
