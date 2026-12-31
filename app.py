@@ -8,7 +8,7 @@ from admin import admin_bp, init_db, validate_csrf_token
 from database import (
     create_table, view_categories, view_saved_locations, search_locations,
     get_chat_messages, add_walking_path, view_walking_paths,
-    delete_walking_path, calculate_walking_route
+    delete_walking_path, calculate_walking_route,log_search
 )
 from chatbot import chatbot_bp, get_chat_id, attach_chat_cookie, HISTORY_SHOWN, MAX_MESSAGE_LENGTH
 from location import location_bp
@@ -86,6 +86,8 @@ def home():
         if decoded is None:
             # Not a venue code, so use the normal search
             results = search_locations(query)
+            log_search(query, len(results))
+            
         elif decoded.get("ok"):
             venue = decoded
             # One result that points to the building's marker

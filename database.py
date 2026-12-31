@@ -199,6 +199,15 @@ def create_table():
         )
     """)
 
+    # Search history
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS search_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            search_query TEXT NOT NULL,
+            result_count INTEGER NOT NULL,
+            searched_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -518,6 +527,75 @@ FEEDBACK_TYPES = [
     "Other"
 ]
 
+def log_search(search_query, result_count):
+    conn = get_connection()
+
+    conn.execute("""
+        INSERT INTO search_logs (search_query, result_count)
+        VALUES (?, ?)
+    """, (search_query.strip(), result_count))
+
+    conn.commit()
+    conn.close()
+
+
+def get_top_searches():
+    conn = get_connection()
+
+    results = conn.execute("""
+        SELECT
+            MIN(TRIM(search_query)) AS search_query,
+            COUNT(*) AS search_count
+        FROM search_logs
+        WHERE result_count > 0
+        GROUP BY LOWER(TRIM(search_query))
+        ORDER BY search_count DESC
+        LIMIT 5
+    """).fetchall()
+
+    conn.close()
+
+    searches = [dict(row) for row in results]
+
+    if searches:
+        highest = searches[0]["search_count"]
+
+        for item in searches:
+            item["percentage"] = round(
+                item["search_count"] / highest * 100, 1
+            )
+
+    return searches
+
+
+def get_failed_searches():
+    conn = get_connection()
+
+    results = conn.execute("""
+        SELECT
+            MIN(TRIM(search_query)) AS search_query,
+            COUNT(*) AS search_count,
+            MAX(searched_at) AS last_searched
+        FROM search_logs
+        WHERE result_count = 0
+        GROUP BY LOWER(TRIM(search_query))
+        ORDER BY search_count DESC
+        LIMIT 10
+    """).fetchall()
+
+    conn.close()
+
+    searches = [dict(row) for row in results]
+
+    if searches:
+        highest = searches[0]["search_count"]
+
+        for item in searches:
+            item["percentage"] = round(
+                item["search_count"] / highest * 100, 1
+            )
+
+    return searches
 
 def add_feedback(feedback_type, location_id, message):
     conn = get_connection()

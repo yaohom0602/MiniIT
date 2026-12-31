@@ -12,8 +12,11 @@ from database import (
     set_feedback_status,
     delete_feedback,
     get_dashboard_stats,
-    view_locations
+    view_locations,
+    get_top_searches,
+    get_failed_searches
 )
+
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
@@ -61,7 +64,9 @@ def admin_dashboard():
         "admin_dashboard.html",
         stats=get_dashboard_stats(),
         feedback_list=view_feedback(status),
-        status=status
+        status=status,
+        top_searches=get_top_searches(),
+        failed_searches=get_failed_searches()
     )
 
 @dashboard_bp.route("/admin/feedback/<int:feedback_id>/status", methods=["POST"])
