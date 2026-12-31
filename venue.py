@@ -39,13 +39,6 @@ def find_building(name, saved_locations):
             return loc
     return None
 
-def find_building(name, saved_locations):
-    for loc in saved_locations:
-        if loc["name"].strip().lower() == name.lower():
-            return loc
-    return None
-
-
 def decode_venue_code(text, saved_locations):
     code = re.sub(r"\s+", "", text).upper()
 
