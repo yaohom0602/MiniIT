@@ -9,6 +9,7 @@ from openai import OpenAI, RateLimitError
 from admin import validate_csrf_token
 from database import (
     get_locations_for_ai,
+    view_saved_locations,
     add_chat_message,
     get_chat_messages,
     count_user_messages_last_minute,
@@ -28,6 +29,66 @@ HISTORY_SHOWN = 20         # messages shown on the page
 
 CHAT_COOKIE = "chat_id"
 
+
+# Identify the type of request sent by the user
+def classify_intent(message):
+    message_lower = message.lower()
+
+    # Navigation-related words
+    navigation_pattern = (
+        r"\b(bring me|take me|navigate|navigation|"
+        r"directions to|guide me|go to|head to)\b"
+    )
+
+    # Distance-related words
+    distance_pattern = (
+        r"\b(distance|how far|far is|far from|"
+        r"walking distance|walking time)\b"
+    )
+
+    # Location-search words
+    location_pattern = (
+        r"\b(where is|where can i find|find|locate|"
+        r"location of|show me|search for)\b"
+    )
+
+    # Determine the intent
+    if re.search(navigation_pattern, message_lower):
+        intent = "navigation"
+
+    elif re.search(distance_pattern, message_lower):
+        intent = "distance"
+
+    elif re.search(location_pattern, message_lower):
+        intent = "location_search"
+
+    else:
+        intent = "general"
+
+    # Find location names mentioned in the user's message
+    saved_locations = view_saved_locations()
+    matched_locations = []
+
+    for location in saved_locations:
+        location_name = location["name"]
+
+        # Match the complete location name, not just part of a word
+        pattern = (
+            r"(?<!\\w)" + re.escape(location_name.lower()) + r"(?!\\w)"
+        )
+
+        if re.search(pattern, message_lower):
+            matched_locations.append({
+                "id": location["id"],
+                "name": location_name,
+                "latitude": location["latitude"],
+                "longitude": location["longitude"]
+            })
+
+    return {
+        "intent": intent,
+        "locations": matched_locations
+    }
 
 def get_chat_id():
     chat_id = request.cookies.get(CHAT_COOKIE, "")
@@ -79,6 +140,11 @@ def build_system_prompt():
         "The data has no ratings or reviews, so for 'best' questions say in "
         "one short sentence that you can't tell which is best, then list the "
         "options.\n"
+        "When the user asks about navigating to a location, explain that "
+        "they can use the Go button to start navigation.\n"
+        "When the user asks about walking distance or travel time, only "
+        "provide an answer if the required route information is available. "
+        "Never guess a distance or travel time.\n"
         "Only say you don't know when nothing in the data matches. In that "
         "case you may suggest the Report / Feedback page.\n"
         "Keep answers short (under 120 words), in plain text without "
