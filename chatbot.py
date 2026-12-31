@@ -108,11 +108,19 @@ def attach_chat_cookie(response, chat_id, is_new):
     return response
 
 
-def back_to_chat():
-    # Back to the map page with the chat open, keeping the current search
+def back_to_chat(navigate_id=None):
     q = request.form.get("q", "").strip()[:100]
     location = request.form.get("location", type=int)
-    return redirect(url_for("home", q=q or None, location=location) + "#chat")
+
+    params = {
+        "q": q or None,
+        "location": location
+    }
+
+    if navigate_id is not None:
+        params["navigate"] = navigate_id
+
+    return redirect(url_for("home", **params) + "#chat")
 
 def build_system_prompt():
     groups = {}
