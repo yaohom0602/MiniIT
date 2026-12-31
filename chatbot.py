@@ -300,6 +300,8 @@ def chat():
 
     chat_id, is_new = get_chat_id()
     message = request.form.get("message", "").strip()
+    reply = None
+    navigation_id = None
 
     if not message:
         flash("Please type a question.")
@@ -310,13 +312,17 @@ def chat():
     elif count_user_messages_today() >= DAILY_LIMIT:
         flash("The assistant has reached its daily limit. Please try again tomorrow.")
     else:
-        reply = ask_ai(chat_id, message)
+        reply, navigation_id = ask_ai(chat_id, message)
         # Saved only when the AI answered, so failures don't use up the limits
         if reply:
             add_chat_message(chat_id, "user", message)
             add_chat_message(chat_id, "assistant", reply)
 
-    return attach_chat_cookie(back_to_chat(), chat_id, is_new)
+    return attach_chat_cookie(
+    back_to_chat(navigation_id if reply else None),
+    chat_id,
+    is_new
+)
 
 
 @chatbot_bp.route("/chat/clear", methods=["POST"])
