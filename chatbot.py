@@ -167,6 +167,8 @@ def build_system_prompt():
         "If the user asks how far apart two locations are, use intent distance.\n"
         "If the user asks how long it takes to walk between two locations, "
         "or asks for the fastest walking time, use intent walking_time.\n"
+        "If the user asks for both walking distance and walking time "
+        "in the same question, use intent both.\n"
         "Identify both locations using their exact names from the campus data.\n"
         "Put the starting location in From and the destination in To.\n"
         "Do NOT calculate, estimate or invent distance or time.\n"
@@ -176,7 +178,7 @@ def build_system_prompt():
 
         "RESPONSE FORMAT:\n"
         "Every answer MUST start with these five lines:\n"
-        "Intent: navigation, distance, walking_time, location_search, or general\n"
+        "Intent: navigation, distance, walking_time, both, location_search, or general\n"
         "Location: exact campus location name, or none\n"
         "From: exact starting location name, or none\n"
         "To: exact destination location name, or none\n"
@@ -303,7 +305,7 @@ def ask_ai(chat_id, message):
 
 
     # HANDLE DISTANCE AND WALKING TIME REQUESTS
-    if intent in ("distance", "walking_time"):
+    if intent in ("distance", "walking_time", "both"):
 
         start = location_lookup.get(
             from_name.strip().casefold()
@@ -320,7 +322,6 @@ def ask_ai(chat_id, message):
             )
 
         else:
-            # Calculate the actual walking distance.
             result = calculate_walking_route(
                 start["latitude"],
                 start["longitude"],
@@ -331,13 +332,20 @@ def ask_ai(chat_id, message):
             if result["ok"]:
                 distance = result["distance"]
 
+                # Calculate distance text.
+                if distance < 1000:
+                    distance_text = f"{round(distance)} m"
+                else:
+                    distance_text = f"{distance / 1000:.2f} km"
+
+                # Calculate estimated walking time.
+                walking_speed = 1.4
+                walking_minutes = max(
+                    1,
+                    round(distance / walking_speed / 60)
+                )
+
                 if intent == "distance":
-
-                    if distance < 1000:
-                        distance_text = f"{round(distance)} m"
-                    else:
-                        distance_text = f"{distance / 1000:.2f} km"
-
                     reply = (
                         f"The walking distance from {start['name']} "
                         f"to {destination['name']} is approximately "
@@ -345,20 +353,19 @@ def ask_ai(chat_id, message):
                     )
 
                 elif intent == "walking_time":
-
-                    # Assume an average walking speed of 1.4 m/s.
-                    walking_speed = 1.4
-
-                    # Convert the estimated walking time into minutes.
-                    walking_minutes = max(
-                        1,
-                        round(distance / walking_speed / 60)
-                    )
-
                     reply = (
                         f"The estimated walking time from {start['name']} "
                         f"to {destination['name']} is approximately "
-                        f"{walking_minutes} minutes"
+                        f"{walking_minutes} minutes."
+                    )
+
+                else:
+                    reply = (
+                        f"The walking distance from {start['name']} "
+                        f"to {destination['name']} is approximately "
+                        f"{distance_text}. "
+                        f"The estimated walking time is approximately "
+                        f"{walking_minutes} minutes."
                     )
 
             else:
