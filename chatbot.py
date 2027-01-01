@@ -197,6 +197,7 @@ def build_system_prompt():
     )
 
 
+
 def ask_ai(chat_id, message):
     api_key = os.getenv("AI_API_KEY")
 
@@ -240,9 +241,11 @@ def ask_ai(chat_id, message):
         flash("Sorry, the assistant could not answer. Please try again.")
         return None, None
 
-    # Read the AI's plain-text response
+    # Parse the AI response.
     intent = "general"
     location_name = None
+    from_name = None
+    to_name = None
     reply_lines = []
     reading_reply = False
     valid_format = False
@@ -260,6 +263,12 @@ def ask_ai(chat_id, message):
             elif key == "location":
                 location_name = value
 
+            elif key == "from":
+                from_name = value
+
+            elif key == "to":
+                to_name = value
+
             elif key == "reply":
                 reading_reply = True
                 valid_format = True
@@ -272,32 +281,86 @@ def ask_ai(chat_id, message):
         elif reading_reply:
             reply_lines.append(line)
 
-    # If the AI does not follow the format, keep its normal answer
     if valid_format:
         reply = "\n".join(reply_lines).strip()
     else:
         reply = raw_reply
         intent = "general"
         location_name = None
+        from_name = None
+        to_name = None
 
-    # Verify the destination against the database
+    saved_locations = view_saved_locations()
+
+    location_lookup = {
+        location["name"].strip().casefold(): location
+        for location in saved_locations
+    }
+
     navigation_id = None
 
-    if intent == "navigation" and location_name:
-        if location_name.lower() != "none":
-            saved_locations = view_saved_locations()
+    # HANDLE DISTANCE REQUESTS
+    if intent == "distance":
 
-            for location in saved_locations:
-                if location["name"].strip().casefold() == location_name.casefold():
-                    navigation_id = location["id"]
-                    break
+        start = location_lookup.get(
+            from_name.strip().casefold()
+        ) if from_name and from_name.lower() != "none" else None
+
+        destination = location_lookup.get(
+            to_name.strip().casefold()
+        ) if to_name and to_name.lower() != "none" else None
+
+        if not start or not destination:
+            reply = (
+                "I couldn't identify both campus locations. "
+                "Please specify the starting location and destination."
+            )
+
+        else:
+            # Use the existing walking route function.
+            result = calculate_walking_route(
+                start["latitude"],
+                start["longitude"],
+                destination["latitude"],
+                destination["longitude"]
+            )
+
+            if result["ok"]:
+                distance = result["distance"]
+
+                if distance < 1000:
+                    distance_text = f"{round(distance)} m"
+                else:
+                    distance_text = f"{distance / 1000:.2f} km"
+
+                reply = (
+                    f"The walking distance from {start['name']} "
+                    f"to {destination['name']} is approximately "
+                    f"{distance_text}."
+                )
+
+            else:
+                reply = (
+                    f"Sorry, I couldn't calculate the walking distance "
+                    f"from {start['name']} to {destination['name']}. "
+                    f"There may be no connected walking route between them."
+                )
+
+    # HANDLE NAVIGATION REQUESTS
+    elif intent == "navigation" and location_name:
+        if location_name.lower() != "none":
+            destination = location_lookup.get(
+                location_name.strip().casefold()
+            )
+
+            if destination:
+                navigation_id = destination["id"]
 
     if not reply:
         flash("Sorry, the assistant could not answer. Please try again.")
         return None, None
 
     return reply[:1500], navigation_id
-
 
 @chatbot_bp.route("/chat", methods=["GET", "POST"])
 def chat():
