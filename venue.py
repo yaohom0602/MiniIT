@@ -68,7 +68,7 @@ def decode_venue_code(text, saved_locations):
 
     building = find_building(name, saved_locations)
     if building is None:
-        return {"error": f"Building {name[0]} is not on the map yet."}
+        return {"error": f"Building {name} is not on the map yet."}
 
     building_name = building["name"].strip().upper()
     wing = WINGS[wing_letter]

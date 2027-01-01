@@ -948,6 +948,13 @@
         setTimeout(function () {
             map.invalidateSize();
         }, 200);
+        
+        const navigationParams = new URLSearchParams(window.location.search);
+        const navigationId = navigationParams.get("navigate");
+
+        if (navigationId) {
+            startNavigation(navigationId);
+        }
     </script>
 </body>
 </html>
