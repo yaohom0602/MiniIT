@@ -163,18 +163,20 @@ def build_system_prompt():
         "identify that location using its exact name from the campus data.\n"
         "If the destination is unclear, use Location: none.\n"
 
-        "DISTANCE REQUESTS:\n"
-        "If the user asks about the distance between two campus locations, "
-        "identify both locations from the campus data.\n"
+        "DISTANCE AND WALKING TIME REQUESTS:\n"
+        "If the user asks how far apart two locations are, use intent distance.\n"
+        "If the user asks how long it takes to walk between two locations, "
+        "or asks for the fastest walking time, use intent walking_time.\n"
+        "Identify both locations using their exact names from the campus data.\n"
         "Put the starting location in From and the destination in To.\n"
-        "Do not calculate, estimate or invent any distance.\n"
-        "The Python application will calculate the actual walking distance "
-        "using the calculate_walking_route function and saved walking paths.\n"
+        "Do NOT calculate, estimate or invent distance or time.\n"
+        "Python will calculate the walking distance using "
+        "calculate_walking_route and calculate the estimated walking time.\n"
         "If either location is unclear, use none for that field.\n"
 
         "RESPONSE FORMAT:\n"
         "Every answer MUST start with these five lines:\n"
-        "Intent: navigation, distance, location_search, or general\n"
+        "Intent: navigation, distance, walking_time, location_search, or general\n"
         "Location: exact campus location name, or none\n"
         "From: exact starting location name, or none\n"
         "To: exact destination location name, or none\n"
@@ -299,8 +301,9 @@ def ask_ai(chat_id, message):
 
     navigation_id = None
 
-    # HANDLE DISTANCE REQUESTS
-    if intent == "distance":
+
+    # HANDLE DISTANCE AND WALKING TIME REQUESTS
+    if intent in ("distance", "walking_time"):
 
         start = location_lookup.get(
             from_name.strip().casefold()
@@ -317,7 +320,7 @@ def ask_ai(chat_id, message):
             )
 
         else:
-            # Use the existing walking route function.
+            # Calculate the actual walking distance.
             result = calculate_walking_route(
                 start["latitude"],
                 start["longitude"],
@@ -328,22 +331,40 @@ def ask_ai(chat_id, message):
             if result["ok"]:
                 distance = result["distance"]
 
-                if distance < 1000:
-                    distance_text = f"{round(distance)} m"
-                else:
-                    distance_text = f"{distance / 1000:.2f} km"
+                if intent == "distance":
 
-                reply = (
-                    f"The walking distance from {start['name']} "
-                    f"to {destination['name']} is approximately "
-                    f"{distance_text}."
-                )
+                    if distance < 1000:
+                        distance_text = f"{round(distance)} m"
+                    else:
+                        distance_text = f"{distance / 1000:.2f} km"
+
+                    reply = (
+                        f"The walking distance from {start['name']} "
+                        f"to {destination['name']} is approximately "
+                        f"{distance_text}."
+                    )
+
+                elif intent == "walking_time":
+
+                    # Assume an average walking speed of 1.4 m/s.
+                    walking_speed = 1.4
+
+                    # Convert the estimated walking time into minutes.
+                    walking_minutes = max(
+                        1,
+                        round(distance / walking_speed / 60)
+                    )
+
+                    reply = (
+                        f"The estimated walking time from {start['name']} "
+                        f"to {destination['name']} is approximately "
+                        f"{walking_minutes} minutes"
+                    )
 
             else:
                 reply = (
-                    f"Sorry, I couldn't calculate the walking distance "
-                    f"from {start['name']} to {destination['name']}. "
-                    f"There may be no connected walking route between them."
+                    f"Sorry, I couldn't calculate the walking route "
+                    f"from {start['name']} to {destination['name']}."
                 )
 
     # HANDLE NAVIGATION REQUESTS
