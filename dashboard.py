@@ -32,23 +32,23 @@ def feedback():
         location_id = request.form.get("location_id", type=int)
         message = request.form.get("message", "").strip()
 
-
         if feedback_type not in FEEDBACK_TYPES:
-            flash("Please choose a feedback type.")
+            flash("Please choose a feedback type.", "feedback")
         elif not message:
-            flash("Please write your message.")
+            flash("Please write your message.", "feedback")
         elif len(message) > 1000:
-            flash("Message is too long (maximum 1000 characters).")
+            flash("Message is too long (maximum 1000 characters).", "feedback")
         else:
             add_feedback(feedback_type, location_id, message)
-            flash("Thank you! Your feedback has been sent.")
+            flash("Thank you! Your feedback has been sent.", "feedback")
 
-        return redirect(url_for("dashboard.feedback"))
+        return redirect(url_for("home"))
 
     return render_template(
         "feedback.html",
         locations=view_locations(),
         feedback_types=FEEDBACK_TYPES
+        
     )
 
 

@@ -21,12 +21,6 @@
 
         <h1>Report / Feedback</h1>
 
-        {% with messages = get_flashed_messages() %}
-            {% for message in messages %}
-                <div class="flash-message">{{ message }}</div>
-            {% endfor %}
-        {% endwith %}
-
         <section class="manage-form feedback-card">
             <form action="{{ url_for('dashboard.feedback') }}" method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -64,3 +58,4 @@
     </main>
 </body>
 </html>
+
