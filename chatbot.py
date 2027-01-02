@@ -206,7 +206,7 @@ def ask_ai(chat_id, message):
     api_key = os.getenv("AI_API_KEY")
 
     if not api_key:
-        flash("The assistant is not set up yet.")
+        flash("The assistant is not set up yet.", "chatbot")
         return None, None
 
     history = get_chat_messages(chat_id, HISTORY_SENT)
@@ -233,16 +233,16 @@ def ask_ai(chat_id, message):
         raw_reply = (response.choices[0].message.content or "").strip()
 
     except RateLimitError:
-        flash("The assistant is busy right now. Please try again in a minute.")
+        flash("The assistant is busy right now. Please try again in a minute.", "chatbot")
         return None, None
 
     except Exception as error:
         print("AI error:", error)
-        flash("Sorry, the assistant could not answer. Please try again.")
+        flash("Sorry, the assistant could not answer. Please try again.", "chatbot")
         return None, None
 
     if not raw_reply:
-        flash("Sorry, the assistant could not answer. Please try again.")
+        flash("Sorry, the assistant could not answer. Please try again.", "chatbot")
         return None, None
 
     # Parse the AI response.
@@ -385,7 +385,7 @@ def ask_ai(chat_id, message):
                 navigation_id = destination["id"]
 
     if not reply:
-        flash("Sorry, the assistant could not answer. Please try again.")
+        flash("Sorry, the assistant could not answer. Please try again.", "chatbot")
         return None, None
 
     return reply[:1500], navigation_id
@@ -403,13 +403,13 @@ def chat():
     navigation_id = None
 
     if not message:
-        flash("Please type a question.")
+        flash("Please type a question.", "chatbot")
     elif len(message) > MAX_MESSAGE_LENGTH:
-        flash(f"Message is too long (maximum {MAX_MESSAGE_LENGTH} characters).")
+        flash(f"Message is too long (maximum {MAX_MESSAGE_LENGTH} characters).", "chatbot")
     elif count_user_messages_last_minute(chat_id) >= MAX_PER_MINUTE:
-        flash("You are sending messages too fast. Please wait a moment.")
+        flash("You are sending messages too fast. Please wait a moment.", "chatbot")
     elif count_user_messages_today() >= DAILY_LIMIT:
-        flash("The assistant has reached its daily limit. Please try again tomorrow.")
+        flash("The assistant has reached its daily limit. Please try again tomorrow.", "chatbot")
     else:
         reply, navigation_id = ask_ai(chat_id, message)
         # Saved only when the AI answered, so failures don't use up the limits

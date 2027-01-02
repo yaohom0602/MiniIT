@@ -21,6 +21,17 @@
 </head>
 
 <body class="{% if is_guide %}is-guide tour-{{ tour_step['key'] }}{% endif %}">
+
+    <!-- FEEDBACK NOTIFICATION -->
+    {% with messages = get_flashed_messages(category_filter=["feedback"]) %}
+        {% for message in messages %}
+            <div class="feedback-notification">
+                <span>✓</span>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+    
     <!-- TOP BAR -->
     <header class="topbar" {% if is_guide %}inert{% endif %}>
         <div class="header-left">
@@ -84,7 +95,6 @@
 
             <!-- SEARCH RESULTS -->
             <div class="results {% if query %}has-query{% endif %}">
-
                 <div class="search-results">
                     {% if query %}
                         {% for loc in results %}
@@ -94,10 +104,20 @@
                                 <span class="result-category">{{ loc['category'] }}</span>
                             </a>
                         {% else %}
-                            <p>{{ venue_error or "No locations found." }}</p>
+                            {% if suggestion %}
+                                <p>
+                                    Are you searching for
+                                    <a href="{{ url_for('home', q=suggestion) }}">
+                                        <strong>{{ suggestion }}</strong>
+                                    </a>?
+                                </p>
+                            {% else %}
+                                <p>{{ venue_error or "No locations found." }}</p>
+                            {% endif %}
                         {% endfor %}
                     {% endif %}
                 </div>
+
 
                 {% if search_history %}
                 <div class="search-history">
@@ -147,11 +167,6 @@
                         {{ category['category_name'] }}
                     </button>
                   {% endfor %}
-                        <span class="chip">
-                        <a href="{{url_for('category.manage_categories')}}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench preview-icon"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>
-                        </a>
-                        </span>
                 </div>
 
             <!-- MAP CONTAINER -->
@@ -255,9 +270,9 @@
 
             <div class="chat-body">
 
-                {% with notices = get_flashed_messages() %}
+                {% with notices = get_flashed_messages(category_filter=["chatbot"]) %}
                     {% for notice in notices %}
-                        <div class="flash-message">{{ notice }}</div>
+                        <div class="chat-flash-message">{{ notice }}</div>
                     {% endfor %}
                 {% endwith %}
 

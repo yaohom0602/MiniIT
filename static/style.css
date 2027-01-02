@@ -1009,13 +1009,63 @@ button, input, select, textarea {
   background: #f4e7e7;
 }
 
-/* ---------- Feedback card ---------- */
+/* ---------- Feedback form ---------- */
 
 .feedback-card {
-  padding: 24px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+    padding: 26px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 42, 61, 0.05);
+}
+
+.feedback-card form {
+    gap: 20px;
+}
+
+.feedback-card .field {
+    gap: 8px;
+}
+
+.feedback-card .field label {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.feedback-card select,
+.feedback-card textarea {
+    padding: 11px 13px;
+    background: #f8fafb;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.feedback-card textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.feedback-card select:focus,
+.feedback-card textarea:focus {
+    outline: none;
+    background: #fff;
+    border-color: #66877a;
+    box-shadow: 0 0 0 3px rgba(102, 135, 122, 0.12);
+}
+
+.feedback-card .add-btn {
+    align-self: flex-start;
+    padding: 10px 22px;
+    background: #486b5d;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.feedback-card .add-btn:hover {
+    background: #355747;
+    transform: translateY(-1px);
 }
 
 
@@ -1358,8 +1408,19 @@ button, input, select, textarea {
   padding: 0;
 }
 
-.chat-body .flash-message {
-  margin: 10px 12px 0;
+.chat-body .chat-flash-message {
+    display: block;
+    margin: 10px 12px 0;
+    padding: 12px 14px;
+
+    background: #e8f5ed;
+    color: #176b50;
+
+    border: 1px solid #c5e4d1;
+    border-radius: 8px;
+
+    font-size: 0.9rem;
+    line-height: 1.4;
 }
 
 .chat-log {
@@ -1460,7 +1521,46 @@ button, input, select, textarea {
   white-space: nowrap;
 }
 
+/* ---------- Feedback notification ---------- */
 
+.feedback-notification {
+    position: fixed;
+
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    z-index: 10000;
+
+    background: #28a745;
+    color: white;
+
+    padding: 14px 24px;
+    border-radius: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: max-content;
+    max-width: calc(100% - 32px);
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+    animation: feedbackFade 3s forwards;
+}
+
+@keyframes feedbackFade {
+    0%, 70% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
 /* ========================================
    SEARCH ANALYTICS TABLE
 ======================================== */
