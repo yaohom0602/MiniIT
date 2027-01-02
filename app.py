@@ -1,5 +1,6 @@
 import os
 import json
+from difflib import get_close_matches
 from pathlib import Path
 from urllib.parse import quote, unquote
 
@@ -79,6 +80,7 @@ def home():
     results = []
     venue = None
     venue_error = None
+    suggestion = None
 
     if query:
         decoded = decode_venue_code(query, saved_locations)
@@ -86,7 +88,8 @@ def home():
         if decoded is None:
             # Not a venue code, so use the normal search
             results = search_locations(query)
-            log_search(query, len(results))
+            if query and selected_id is None:
+                log_search(query, len(results))
             
         elif decoded.get("ok"):
             venue = decoded
@@ -99,6 +102,26 @@ def home():
             }]
         else:
             venue_error = decoded["error"]
+        # SMART SEARCH SUGGESTION
+    if query and not results and not venue_error:
+
+        location_names = [
+            location["name"] for location in saved_locations
+        ]
+
+        matches = get_close_matches(
+            query.casefold(),
+            [name.casefold() for name in location_names],
+            n=1,
+            cutoff=0.55
+        )
+
+        if matches:
+            suggestion = next(
+                name for name in location_names
+                if name.casefold() == matches[0]
+            )
+            
     history = load_history()
     save_history = bool(query) and len(results) > 0
     if save_history:
@@ -127,6 +150,7 @@ def home():
         chat_max_length=MAX_MESSAGE_LENGTH,
         venue=venue,
         venue_error=venue_error,
+        suggestion=suggestion,
     ))
 
     if save_history:

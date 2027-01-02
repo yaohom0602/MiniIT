@@ -8,6 +8,8 @@ import re
 #   3    floor
 #   001  room number
 
+
+
 WINGS = {"M": "Main", "A": "Wing A", "B": "Wing B", "C": "Wing C"}
 TYPES = {"R": "Room", "X": "Theatre"}
 FLOORS = {
@@ -16,7 +18,7 @@ FLOORS = {
     "2": "Second floor",
     "3": "Third floor",
 }
-
+MAX_ROOM_NUMBER = 10
 # 4 letters followed by 4 digits CQAR3001
 CODE_SHAPE = re.compile(r"[A-Z]{4}[0-9]{4}")
 
@@ -62,9 +64,9 @@ def decode_venue_code(text, saved_locations):
 
     if type_letter not in TYPES:
         return {"error": f"'{type_letter}' is not a known venue type (use R or X)."}
-
-    if room == "000":
-        return {"error": "The room number cannot be 000."}
+    
+    if not 1 <= int(room) <= MAX_ROOM_NUMBER:
+        return {"error": f"Room {room} does not exist (rooms are numbered 001 to {MAX_ROOM_NUMBER:03d})."}
 
     building = find_building(name, saved_locations)
     if building is None:

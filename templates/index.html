@@ -84,7 +84,6 @@
 
             <!-- SEARCH RESULTS -->
             <div class="results {% if query %}has-query{% endif %}">
-
                 <div class="search-results">
                     {% if query %}
                         {% for loc in results %}
@@ -94,10 +93,20 @@
                                 <span class="result-category">{{ loc['category'] }}</span>
                             </a>
                         {% else %}
-                            <p>{{ venue_error or "No locations found." }}</p>
+                            {% if suggestion %}
+                                <p>
+                                    Are you searching for
+                                    <a href="{{ url_for('home', q=suggestion) }}">
+                                        <strong>{{ suggestion }}</strong>
+                                    </a>?
+                                </p>
+                            {% else %}
+                                <p>{{ venue_error or "No locations found." }}</p>
+                            {% endif %}
                         {% endfor %}
                     {% endif %}
                 </div>
+
 
                 {% if search_history %}
                 <div class="search-history">
