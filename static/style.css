@@ -1513,21 +1513,23 @@ button, input, select, textarea {
 /* FEEDBACK NOTIFICATION */
 .feedback-notification {
     position: fixed;
-    top: 20px;
-    right: 20px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
     z-index: 10000;
 
     background: #28a745;
-    
     color: white;
-    padding: 14px 22px;
-    border-radius: 8px;
+    padding: 18px 28px;
+    border-radius: 10px;
 
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
 
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 
     animation: feedbackFade 3s forwards;
 }
@@ -1536,6 +1538,7 @@ button, input, select, textarea {
     0%, 70% {
         opacity: 1;
     }
+
     100% {
         opacity: 0;
         visibility: hidden;
