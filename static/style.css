@@ -1408,8 +1408,19 @@ button, input, select, textarea {
   padding: 0;
 }
 
-.chat-body .flash-message {
-  margin: 10px 12px 0;
+.chat-body .chat-flash-message {
+    display: block;
+    margin: 10px 12px 0;
+    padding: 12px 14px;
+
+    background: #e8f5ed;
+    color: #176b50;
+
+    border: 1px solid #c5e4d1;
+    border-radius: 8px;
+
+    font-size: 0.9rem;
+    line-height: 1.4;
 }
 
 .chat-log {
@@ -1510,24 +1521,30 @@ button, input, select, textarea {
   white-space: nowrap;
 }
 
-/* FEEDBACK NOTIFICATION */
+/* ---------- Feedback notification ---------- */
+
 .feedback-notification {
     position: fixed;
-    top: 50%;
+
+    top: 20px;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
 
     z-index: 10000;
 
     background: #28a745;
     color: white;
-    padding: 18px 28px;
+
+    padding: 14px 24px;
     border-radius: 10px;
 
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
+
+    width: max-content;
+    max-width: calc(100% - 32px);
 
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 
